@@ -1,5 +1,11 @@
 [
   {
+    "pr": 1015,
+    "date": "2026-11-28T16:25:27Z",
+    "note": "Instagram ne montrant plus les j'aime ni les commentaires sans compte, le module sur les réseaux sociaux n'affiche plus que les publications d'Instagram, sans leurs compteurs, depuis le 21 octobre.",
+    "version": null
+  },
+  {
     "pr": 1051,
     "date": "2026-11-26T14:14:04Z",
     "note": "Rien ne change sur le site de la Vitrine. Le site partenaire poltext.org se met désormais à jour automatiquement chaque fois que la Vitrine publie de nouvelles données.",
