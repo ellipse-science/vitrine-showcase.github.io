@@ -1,5 +1,131 @@
 [
   {
+    "pr": 1051,
+    "date": "2026-11-26T14:14:04Z",
+    "note": "Rien ne change sur le site de la Vitrine. Le site partenaire poltext.org se met désormais à jour automatiquement chaque fois que la Vitrine publie de nouvelles données.",
+    "version": null
+  },
+  {
+    "pr": 1047,
+    "date": "2026-11-25T19:19:41Z",
+    "note": "Le module des réseaux sociaux suit maintenant les 30 derniers jours et marque la campagne électorale, du 27 août au 5 octobre, sur sa frise.",
+    "version": "2.59.0-beta.3"
+  },
+  {
+    "pr": 1056,
+    "date": "2026-11-25T15:34:09Z",
+    "note": "Le bandeau de la 44e législature présente la date de la première séance sans icône.",
+    "version": "2.59.0-beta.2"
+  },
+  {
+    "pr": 1055,
+    "date": "2026-11-25T15:25:38Z",
+    "note": "Le module sur la couverture médiatique des partis affiche maintenant leur rang près du sigle et garde les platines à la même place. Sélectionner une platine ou une colonne donne accès aux mêmes articles sources.",
+    "version": "2.59.0-beta.1"
+  },
+  {
+    "pr": 1053,
+    "date": "2026-11-25T15:12:37Z",
+    "note": "Avant sa première séance, chaque élu·e de la nouvelle Assemblée a sa carte de collection : sa fonction, sa circonscription et son numéro. Les statistiques arriveront avec les premiers débats.",
+    "version": "2.59.0-beta.0"
+  },
+  {
+    "pr": 1052,
+    "date": "2026-11-25T15:07:33Z",
+    "note": "La ponctuation de quelques libellés du module Partis et de sa méthodologie a été corrigée.",
+    "version": null
+  },
+  {
+    "pr": 1043,
+    "date": "2026-11-25T13:37:42Z",
+    "note": "On peut consulter les débats de la 43e législature dans le sélecteur du module Assemblée, même après l’arrivée des données de la 44e. 🤖 Assisté par Codex (GPT-6)",
+    "version": "2.58.0-beta.0"
+  },
+  {
+    "pr": 1031,
+    "date": "2026-11-25T02:45:43Z",
+    "note": "Le diagramme des pipelines décrit une nouvelle vérification : chaque jour, la liste des député·es qu'utilise le site est comparée à celle de l'Assemblée nationale, pour savoir quand la mettre à jour.",
+    "version": null
+  },
+  {
+    "pr": 1037,
+    "date": "2026-11-25T02:37:47Z",
+    "note": "Le module de l'Assemblée nationale présente la nouvelle Assemblée élue le 5 octobre : ses 127 député·es, en attendant la première séance du 1er décembre. La législature précédente reste accessible d'un clic.",
+    "version": "2.57.0-beta.0"
+  },
+  {
+    "pr": 1045,
+    "date": "2026-11-25T02:34:40Z",
+    "note": "Les cartes de député distinguent les élus qui portent le même nom, même quand leur portrait manque.",
+    "version": "2.56.0-beta.2"
+  },
+  {
+    "pr": 1034,
+    "date": "2026-11-25T00:12:32Z",
+    "note": "L'onglet « CAQ 2022 » du Polimètre+ n'est plus mis à jour : il présente le classement des promesses de la CAQ au 5 octobre 2026, jour des élections générales. Les onglets indiquent si le mandat est en cours ou terminé, on peut filtrer les promesses par enjeu, et un bouton mène au site du Polimètre.",
+    "version": "2.56.0-beta.1"
+  },
+  {
+    "pr": 1038,
+    "date": "2026-11-24T23:33:08Z",
+    "note": "La mascotte en bas à droite de la Une propose maintenant une courte visite guidée du site, de la frise des éditions à l’indice de saillance et aux modules.",
+    "version": "2.56.0-beta.0"
+  },
+  {
+    "pr": 1044,
+    "date": "2026-11-24T23:30:46Z",
+    "note": "Le module des 12 enjeux suit maintenant l'actualité courante plutôt que la campagne électorale : il s'ouvre sur les sept derniers jours et propose une vue des 30 derniers jours.",
+    "version": "2.55.0-beta.1"
+  },
+  {
+    "pr": 1040,
+    "date": "2026-11-24T23:06:31Z",
+    "note": "Le module Partis et couverture permet maintenant de consulter les 30 derniers jours. La colonne centrale du vu-mètre s’aligne sur le cran « Tous les médias » et le curseur affiche le nom complet des médias.",
+    "version": "2.55.0-beta.0"
+  },
+  {
+    "pr": 1032,
+    "date": "2026-11-24T20:52:49Z",
+    "note": "La page Équipe accueille Dominic Gaudette, analyste de données.",
+    "version": "2.54.0-beta.3"
+  },
+  {
+    "pr": 1029,
+    "date": "2026-11-24T20:50:48Z",
+    "note": "Les cartes des député·es de la dernière législature qui n'ont pas été réélu·es retrouvent leur portrait.",
+    "version": "2.54.0-beta.2"
+  },
+  {
+    "pr": 1030,
+    "date": "2026-11-24T20:10:46Z",
+    "note": "La mascotte Datagotchi, en bas à droite de la Une, ne parle plus de l'élection : elle invite maintenant à découvrir le projet Datagotchi.",
+    "version": "2.54.0-beta.1"
+  },
+  {
+    "pr": 1024,
+    "date": "2026-11-22T13:27:15Z",
+    "note": "Les promesses de la campagne affichées dans le Polimètre+ proviennent désormais du même environnement de production que le reste du site.",
+    "version": null
+  },
+  {
+    "pr": 1005,
+    "date": "2026-11-16T04:12:29Z",
+    "note": "Le Polimètre+ présente maintenant les promesses en tableau de suivi : un onglet pour le mandat du Parti québécois, un pour le bilan de la CAQ et un pour la campagne de 2026.",
+    "version": "2.54.0-beta.0"
+  },
+  {
+    "pr": 1018,
+    "date": "2026-11-13T16:47:16Z",
+    "note": "Les cartes de deux députées affichent une expression distinctive révisée à la relecture.",
+    "version": "2.53.0-beta.2"
+  },
+  {
+    "pr": 1002,
+    "date": "2026-11-11T15:49:39Z",
+    "note": "Le guide des catégories d'enjeux est maintenant publié en français et en anglais. La page Méthodologie précise que les modèles de thèmes suivent les consignes d'annotation de mai 2026.",
+    "version": "2.53.0-beta.1"
+  },
+  {
     "pr": 1014,
     "date": "2026-11-10T20:52:01Z",
     "note": "Le module sur les réseaux sociaux suit désormais les député·e·s élu·e·s plutôt que l’ensemble des candidatures.",

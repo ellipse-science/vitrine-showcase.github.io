@@ -1,195 +1,227 @@
 {
-  "generatedAt": "2026-11-11T08:57:54Z",
-  "workflowRunUrl": "https://github.com/ellipse-science/vitrine-showcase.github.io/actions/runs/42991037557",
+  "generatedAt": "2026-11-28T12:58:07Z",
+  "workflowRunUrl": "https://github.com/ellipse-science/vitrine-showcase.github.io/actions/runs/46147106000",
   "tables": [
     {
       "name": "agora_decideurs_qc",
       "status": "ok",
       "rowCount": 14,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/agora_decideurs_qc.json"
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/agora_decideurs_qc.json",
+      "optional": false
     },
     {
       "name": "agora_decideurs_qc_deputes",
       "status": "ok",
       "rowCount": 297,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/agora_decideurs_qc_deputes.json"
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/agora_decideurs_qc_deputes.json",
+      "optional": false
     },
     {
       "name": "agora_decideurs_qc_affiliations",
       "status": "ok",
       "rowCount": 144,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/agora_decideurs_qc_affiliations.json"
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/agora_decideurs_qc_affiliations.json",
+      "optional": false
     },
     {
       "name": "provincial_parties_salient_shadow_day",
       "status": "ok",
-      "rowCount": 175,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/day/provincial_parties_salient_shadow_day.json"
+      "rowCount": 160,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/day/provincial_parties_salient_shadow_day.json",
+      "optional": false
     },
     {
       "name": "provincial_parties_salient_shadow_week",
       "status": "ok",
-      "rowCount": 175,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/week/provincial_parties_salient_shadow_week.json"
+      "rowCount": 165,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/week/provincial_parties_salient_shadow_week.json",
+      "optional": false
     },
     {
       "name": "provincial_parties_salient_shadow_month",
       "status": "ok",
       "rowCount": 175,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/month/provincial_parties_salient_shadow_month.json"
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/month/provincial_parties_salient_shadow_month.json",
+      "optional": false
     },
     {
       "name": "provincial_parties_salient_shadow_by_media_day",
       "status": "ok",
-      "rowCount": 1020,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/day/provincial_parties_salient_shadow_by_media_day.json"
+      "rowCount": 940,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/day/provincial_parties_salient_shadow_by_media_day.json",
+      "optional": false
     },
     {
       "name": "provincial_parties_salient_shadow_by_media_week",
       "status": "ok",
-      "rowCount": 1050,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/week/provincial_parties_salient_shadow_by_media_week.json"
+      "rowCount": 990,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/week/provincial_parties_salient_shadow_by_media_week.json",
+      "optional": false
     },
     {
       "name": "provincial_parties_salient_shadow_by_media_month",
       "status": "ok",
       "rowCount": 1050,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/month/provincial_parties_salient_shadow_by_media_month.json"
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/month/provincial_parties_salient_shadow_by_media_month.json",
+      "optional": false
     },
     {
       "name": "issues_score_day",
       "status": "ok",
-      "rowCount": 3524,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/day/issues_score_day.json"
+      "rowCount": 3751,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/day/issues_score_day.json",
+      "optional": false
     },
     {
       "name": "issues_score_week",
       "status": "ok",
-      "rowCount": 1176,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/week/issues_score_week.json"
+      "rowCount": 1244,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/week/issues_score_week.json",
+      "optional": false
     },
     {
       "name": "issues_score_month",
       "status": "ok",
-      "rowCount": 1222,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/month/issues_score_month.json"
+      "rowCount": 1290,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/month/issues_score_month.json",
+      "optional": false
     },
     {
       "name": "headline_events_4h",
       "status": "ok",
-      "rowCount": 693,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/headline-events.json"
+      "rowCount": 748,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/headline-events.json",
+      "optional": false
     },
     {
       "name": "polimetre_plus",
       "status": "ok",
-      "rowCount": 5524,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/week/polimetre_plus.json"
+      "rowCount": 4156,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/week/polimetre_plus.json",
+      "optional": false
+    },
+    {
+      "name": "polimetre_plus_stpierreplamondon",
+      "status": "absent",
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "optional": true
     },
     {
       "name": "polimetre_promesses_neuves",
       "status": "ok",
-      "rowCount": 9494,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/day/polimetre_promesses_neuves.json"
+      "rowCount": 9473,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/day/polimetre_promesses_neuves.json",
+      "optional": false
     },
     {
       "name": "provincial_parties_salient_shadow_intraday",
       "status": "ok",
-      "rowCount": 395,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/day/provincial_parties_salient_shadow_intraday.json"
+      "rowCount": 270,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/day/provincial_parties_salient_shadow_intraday.json",
+      "optional": false
     },
     {
       "name": "parties_issues_salient_shadow_day",
       "status": "ok",
-      "rowCount": 2013,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/day/parties_issues_salient_shadow_day.json"
+      "rowCount": 1870,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/day/parties_issues_salient_shadow_day.json",
+      "optional": false
     },
     {
       "name": "radar_annotated",
       "status": "ok",
-      "rowCount": 2073,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/refined/issues_articles.json"
+      "rowCount": 2162,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/refined/issues_articles.json",
+      "optional": false
     },
     {
       "name": "agora_social_comptes",
       "status": "ok",
-      "rowCount": 938,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/agora_social_comptes.json"
+      "rowCount": 257,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/agora_social_comptes.json",
+      "optional": false
     },
     {
       "name": "agora_social_publications_jour",
       "status": "ok",
-      "rowCount": 4673,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/agora_social_publications_jour.json"
+      "rowCount": 4098,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/agora_social_publications_jour.json",
+      "optional": false
     },
     {
       "name": "agora_social_palmares",
       "status": "ok",
-      "rowCount": 1403,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/agora_social_palmares.json"
+      "rowCount": 935,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/agora_social_palmares.json",
+      "optional": false
     },
     {
       "name": "agora_social_fil",
       "status": "ok",
-      "rowCount": 2540,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/agora_social_fil.json"
+      "rowCount": 2428,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/agora_social_fil.json",
+      "optional": false
     },
     {
       "name": "agora_social_comptes_jour",
       "status": "ok",
-      "rowCount": 47801,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/agora_social_comptes_jour.json"
+      "rowCount": 20837,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/agora_social_comptes_jour.json",
+      "optional": false
     },
     {
       "name": "agora_social_candidats",
       "status": "ok",
       "rowCount": 635,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/agora_social_candidats.json"
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/agora_social_candidats.json",
+      "optional": false
     },
     {
       "name": "agora_social_fil_complet",
       "status": "ok",
-      "rowCount": 42423,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/brut/agora_social_fil_complet.json"
+      "rowCount": 17645,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/brut/agora_social_fil_complet.json",
+      "optional": false
     },
     {
       "name": "agora_social_fil_compteurs",
       "status": "ok",
-      "rowCount": 42423,
-      "generatedAt": "2026-11-11T08:57:54Z",
-      "path": "public/data/agora/brut/agora_social_fil_compteurs.json"
+      "rowCount": 17645,
+      "generatedAt": "2026-11-28T12:58:07Z",
+      "path": "public/data/agora/brut/agora_social_fil_compteurs.json",
+      "optional": false
     },
     {
       "name": "salience_calibration",
       "status": "ok",
       "optional": true,
       "metrics": 11,
-      "generatedAt": "2026-11-11T08:57:54Z",
+      "generatedAt": "2026-11-28T12:58:07Z",
       "path": "public/data/salience_calibration.json"
     }
   ]

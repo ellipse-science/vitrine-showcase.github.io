@@ -464,6 +464,26 @@ jobs:
             && echo "build prod demandé" \
             || echo "::warning::le build prod n'a pas pu être déclenché — lancer deploy-prod.yml à la main"
 
+      # poltext.org (Agora+, ellipse-science/poltext) lit les médias sociaux, la parole et
+      # les élu·es de la 44e sur `main` de ce dépôt. Son build est natif Cloudflare Pages ;
+      # on l'appelle par son Deploy Hook dès que ces données sont sur `main`. Jamais
+      # bloquant : une panne de poltext ne doit pas faire échouer la Vitrine. Quand les
+      # médias sociaux quitteront ce workflow pour un raffineur (émancipation, item 5),
+      # cet appel déménage avec eux. Surveillé par garde-poltext.yml.
+      - name: Déclencher le build de poltext (si les données ont bougé)
+        if: env.prod_sync == '1'
+        continue-on-error: true
+        env:
+          POLTEXT_DEPLOY_HOOK: ${{ secrets.POLTEXT_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$POLTEXT_DEPLOY_HOOK" ]; then
+            echo "::notice::POLTEXT_DEPLOY_HOOK absent — poltext non déclenché"
+            exit 0
+          fi
+          curl -fsS --retry 3 -X POST "$POLTEXT_DEPLOY_HOOK" -o /dev/null \
+            && echo "build poltext demandé" \
+            || echo "::warning::le build de poltext n'a pas pu être déclenché"
+
 
       # Le rafraîchissement a échoué = le site ne s'est pas mis à jour. C'est une
       # alerte de sonar vitrine, pas du bruit cosmétique.
@@ -579,6 +599,27 @@ jobs:
             curl -fsS -X POST -H 'Content-Type: application/json' \
               -d "{\"text\":\"🟡 *Vitrine deputy-photo refresh failed* — data was refreshed normally; deputy portraits may be stale until tomorrow's run.\nRun: ${RUN_URL}\"}" \
               "$SLACK_WEBHOOK_URL"
+          fi
+
+      # L'alerte ci-dessus ne voit qu'une étape qui PLANTE. Le 15-10-2026, rien
+      # n'a planté : le scraper a récupéré les photos de la 44e législature
+      # pendant que le site affichait la 43e, et 97 cartes sur 129 ont perdu
+      # leur portrait pendant cinq semaines sans un message. Celle-ci compte le
+      # RÉSULTAT : les député·es affiché·es sans entrée dans l'index des
+      # portraits (issue #1028). Les noms passent par l'environnement et jq :
+      # une apostrophe dans un nom casserait un JSON écrit à la main.
+      - name: Warn Slack if displayed deputies have no portrait
+        if: steps.deputy_photos.outputs.sans_portrait != '' && steps.deputy_photos.outputs.sans_portrait != '0'
+        env:
+          SANS_PORTRAIT: ${{ steps.deputy_photos.outputs.sans_portrait }}
+          EXEMPLES: ${{ steps.deputy_photos.outputs.sans_portrait_exemples }}
+        run: |
+          echo "::warning::${SANS_PORTRAIT} député·es affiché·es sans portrait : ${EXEMPLES}"
+          if [ -n "$SLACK_WEBHOOK_URL" ]; then
+            RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            jq -n --arg n "$SANS_PORTRAIT" --arg ex "$EXEMPLES" --arg run "$RUN_URL" \
+              '{text: "🟠 *Vitrine : \($n) carte(s) de député sans portrait* — le scraper a tourné, mais ces député·es affiché·es n'\''ont aucune photo.\nExemples : \($ex)\nRun : \($run)"}' \
+              | curl -fsS -X POST -H 'Content-Type: application/json' -d @- "$SLACK_WEBHOOK_URL"
           fi
 
       # Les étapes ci-dessus écrivent AUSSI hors de public/images/deputes/ :
