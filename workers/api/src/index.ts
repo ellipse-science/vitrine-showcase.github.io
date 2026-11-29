@@ -38,6 +38,7 @@
 import { neon } from '@neondatabase/serverless'
 import { runSync } from './sync'
 import { notifySlack, runAthenaSync, triggerDeployHooks, type SyncAthenaEnv } from './sync-athena'
+import { CLE_ETAT_ALERTE_SYNC, deciderAlerteSync, lireEtatAlerteSync } from './alerte-sync-logic'
 import { santeDesTables } from './health-logic'
 import { TABLES } from './tables'
 import { authenticate, recordUsage } from './auth'
@@ -366,11 +367,35 @@ export default {
           // TOUT OU RIEN, POUR LES BUILDS SEULEMENT. Une table en échec ne
           // doit pas publier un site à moitié rafraîchi ; elle n'empêche pas
           // pour autant l'instantané d'exister (cf. plus haut).
+          //
+          // LOGIQUE SONAR (AGENTS.md règle 12, #1065) : l'échec est annoncé à
+          // la première passe ratée, puis au retour à la normale — plus à
+          // chaque passe. La mémoire vit dans R2. Tout ce bloc est muet en cas
+          // d'erreur de R2 : sans mémoire lisible, `avant` vaut null et un
+          // échec est annoncé comme avant ; une écriture ratée ne fait jamais
+          // échouer la passe.
+          let avant: ReturnType<typeof lireEtatAlerteSync> = null
+          if (env.ART_BUCKET) {
+            try {
+              const obj = await env.ART_BUCKET.get(CLE_ETAT_ALERTE_SYNC)
+              if (obj) avant = lireEtatAlerteSync(await obj.json())
+            } catch (err) {
+              console.warn('mémoire de l\'alerte sync illisible :', err)
+            }
+          }
+          const alerte = deciderAlerteSync(avant, failed, new Date().toISOString())
+          if (alerte.message) await notifySlack(env, alerte.message)
+          if (env.ART_BUCKET) {
+            try {
+              await env.ART_BUCKET.put(CLE_ETAT_ALERTE_SYNC, JSON.stringify(alerte.etat), {
+                httpMetadata: { contentType: 'application/json' },
+              })
+            } catch (err) {
+              console.warn('mémoire de l\'alerte sync non écrite :', err)
+            }
+          }
           if (failed.length > 0) {
-            await notifySlack(
-              env,
-              `sync-athena : échec(s) : ${failed.join(' ; ')} ; builds NON déclenchés.`,
-            )
+            console.error(`sync-athena : échec(s) : ${failed.join(' ; ')} ; builds NON déclenchés.`)
             return
           }
 
