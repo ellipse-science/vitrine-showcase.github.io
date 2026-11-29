@@ -1,5 +1,11 @@
 [
   {
+    "pr": 1066,
+    "date": "2026-11-29T19:21:39Z",
+    "note": "Rien ne change pour le site : une alerte interne ne se répète plus chaque nuit.",
+    "version": null
+  },
+  {
     "pr": 1015,
     "date": "2026-11-28T16:25:27Z",
     "note": "Instagram ne montrant plus les j'aime ni les commentaires sans compte, le module sur les réseaux sociaux n'affiche plus que les publications d'Instagram, sans leurs compteurs, depuis le 21 octobre.",
