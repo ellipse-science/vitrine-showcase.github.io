@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Les règles du Sonar</title>
+    <meta name="description" content="Ce qu'est un Sonar, comment lire ses alertes et les règles que suivent tous les Sonars de l'équipe." />
+    <style>
+      :root {
+        --primary: #4a90e2;
+        --surface: #ffffff;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border: #e2e8f0;
+        --fait: #2e8b57;
+        --avenir: #b7791f;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: var(--text);
+        line-height: 1.6;
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .container {
+        max-width: 860px;
+        margin: 0 auto;
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 36px 40px 44px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+      h1 { font-size: 30px; text-align: center; margin-bottom: 6px; }
+      .subtitle { text-align: center; color: var(--text-light); font-size: 14px; margin-bottom: 8px; }
+      details.entete { max-width: 640px; margin: 0 auto 28px; font-size: 13px; color: var(--text-light); }
+      details.entete summary { cursor: pointer; text-align: center; color: var(--primary); font-weight: 600; }
+      details.entete ul { margin: 10px 0 0 1.3em; }
+      h2 { font-size: 20px; margin: 34px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+      p { margin: 10px 0; }
+      ul, ol { margin: 10px 0 10px 1.4em; }
+      li { margin: 7px 0; }
+      .regles { counter-reset: regle; list-style: none; margin-left: 0; }
+      .regles li {
+        counter-increment: regle;
+        position: relative;
+        padding: 12px 14px 12px 54px;
+        margin: 10px 0;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .regles li::before {
+        content: counter(regle);
+        position: absolute; left: 14px; top: 12px;
+        width: 28px; height: 28px; border-radius: 50%;
+        background: var(--primary); color: #fff; font-weight: 700;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .regles strong { display: block; }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+      th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-light); }
+      code { background: #f1f5f9; padding: 1px 6px; border-radius: 5px; font-size: 0.92em; }
+      .exemple {
+        border-left: 4px solid var(--primary); background: #f4f8fd;
+        padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 15px;
+      }
+      .exemple .fil { margin: 6px 0 0 22px; color: var(--text-light); }
+      .etat { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .etat.fait { color: var(--fait); }
+      .etat.avenir { color: var(--avenir); }
+      footer { margin-top: 36px; font-size: 13px; color: var(--text-light); text-align: center; }
+      a { color: var(--primary); }
+      @media (max-width: 600px) {
+        body { padding: 10px; }
+        .container { padding: 24px 18px 30px; }
+        h1 { font-size: 24px; }
+        /* Tableaux empilés : une ligne devient un bloc, sans défilement horizontal. */
+        table, tbody, tr, td { display: block; width: 100%; }
+        thead { display: none; }
+        tr { padding: 10px 0; border-bottom: 1px solid var(--border); }
+        td { border: none; padding: 3px 0; }
+        td:first-child { font-weight: 600; }
+        code { overflow-wrap: anywhere; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <h1>Les règles du Sonar</h1>
+      <p class="subtitle">Une seule page pour toute l'équipe, humains et agents. Mise à jour : 30 novembre 2026.</p>
+      <details class="entete">
+        <summary>Historique</summary>
+        <ul>
+          <li>30 novembre 2026 : création de la page. Définition d'un Sonar, alertes en fil de discussion, rappel hebdomadaire des problèmes ouverts.</li>
+          <li>29 novembre 2026 : une seule logique pour tous les Sonars (nouveau annoncé une fois, silence, résumé hebdomadaire).</li>
+        </ul>
+      </details>
+
+      <h2>Ce qu'est un Sonar</h2>
+      <p>
+        Un Sonar est un programme qui <strong>mesure nos données</strong> et prévient l'équipe quand elles sont en retard,
+        incomplètes ou fausses. Il ne répare rien : il dit quoi regarder, et à qui.
+      </p>
+      <p>
+        La plupart de nos pannes sont silencieuses : le programme « réussit », aucun message d'erreur, et la donnée est
+        pourtant vieille ou vide. Un Sonar regarde la donnée elle-même, pas le programme.
+      </p>
+      <p><strong>Ce qui n'est pas un Sonar :</strong></p>
+      <ul>
+        <li>un canal qui relaie une activité (git, Notion, <code>tube</code>, Hot 20) : il rapporte ce qui se passe, il ne mesure pas la qualité ;</li>
+        <li>le <a href="./workflow-vitrine-2025-swimlanes.html">diagramme des pipelines</a> et l'<a href="./horaire-refiners-2026.html">horaire des raffineurs</a> : c'est de la documentation.</li>
+      </ul>
+
+      <h2>Les trois canaux</h2>
+      <p>Une alerte part vers les gens qui peuvent réparer.</p>
+      <table>
+        <thead>
+          <tr><th>Canal Slack</th><th>Ce qu'il surveille</th><th>Qui répare</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>#77_radar-plus_sonar</code></td>
+            <td>Les médias : collecte des Unes, puis les calculs qui en découlent (objets, indice, événements)</td>
+            <td>L'équipe Radar+</td>
+          </tr>
+          <tr>
+            <td><code>#77_agora-plus_sonar</code></td>
+            <td>Les décideurs : débats, commissions, communiqués, composition de l'Assemblée</td>
+            <td>L'équipe Agora+</td>
+          </tr>
+          <tr>
+            <td><code>#77_vitrine_sonar</code></td>
+            <td>Le site de la Vitrine : ses modules (enjeux, partis, Polimètre+) et sa mise en ligne</td>
+            <td>L'équipe de la Vitrine</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Les règles</h2>
+      <ol class="regles">
+        <li>
+          <strong>Un problème, un message.</strong>
+          Le Sonar l'annonce une seule fois, au moment où il apparaît. Chaque problème a son propre message.
+        </li>
+        <li>
+          <strong>Ensuite, silence.</strong>
+          Pas de rappel quotidien. Tant que le fil du message n'a pas son « réglé », le problème est encore là.
+        </li>
+        <li>
+          <strong>« Réglé » s'écrit dans le fil, par le Sonar.</strong>
+          Il l'écrit quand sa mesure revient à la normale, pas quand une correction est fusionnée. Une personne peut ajouter
+          dans le fil ce qui a réglé le problème ; ce n'est pas ce qui le ferme.
+        </li>
+        <li>
+          <strong>Un résumé par semaine, toujours.</strong>
+          Le mardi à 8 h (heure de Montréal), avec ou sans problème. Il rappelle chaque problème encore ouvert, avec son âge.
+          C'est aussi la preuve que le Sonar tourne : un Sonar en panne ne doit pas ressembler à « tout va bien ».
+        </li>
+        <li>
+          <strong>Une rechute est un nouveau problème.</strong>
+          Elle ouvre un nouveau message, pas une réponse dans l'ancien fil.
+        </li>
+        <li>
+          <strong>Une alerte se lit sans aide.</strong>
+          Elle dit quoi, depuis quand et quoi faire, en mots simples.
+        </li>
+        <li>
+          <strong>Un problème de collecte connu est déclaré publiquement.</strong>
+          Il est inscrit le jour même sur la <a href="https://radarplus.org/sonar">page Sonar de Radar+</a>. Une fois
+          déclaré, il ne revient plus en alerte : il reste dans le résumé hebdomadaire.
+        </li>
+      </ol>
+
+      <h2>À quoi ça ressemble</h2>
+      <div class="exemple">
+        🚨 <strong>Extraction des objets en retard</strong> : 13 blocs de 4 h derrière la collecte, depuis le 23 novembre.
+        À faire : relancer le rattrapage.
+        <div class="fil">↳ ✅ Réglé le 30 novembre à 17 h 21 : retard nul.</div>
+      </div>
+      <div class="exemple">
+        🗓️ <strong>Résumé de la semaine</strong> : 2 problèmes ouverts. National Post, texte coupé (19 jours).
+        Journal de Montréal, captures en baisse (18 jours). Rien de nouveau ailleurs.
+      </div>
+
+      <h2>Comment lire un canal</h2>
+      <ul>
+        <li><strong>Un message sans « réglé » dans son fil</strong> : le problème est encore là.</li>
+        <li><strong>Aucun nouveau message</strong> : rien de nouveau. Ce n'est pas une preuve que tout va bien ; le résumé du mardi l'est.</li>
+        <li><strong>Pas de résumé le mardi</strong> : c'est le Sonar lui-même qui est en panne. À signaler tout de suite.</li>
+      </ul>
+
+      <h2>Avant d'ajouter ou de modifier une alerte</h2>
+      <p>Trois questions, pour une personne comme pour un agent :</p>
+      <ol>
+        <li>L'alerte garde-t-elle en mémoire ce qu'elle a déjà dit ? Sinon elle repartira à chaque passe.</li>
+        <li>Sait-elle écrire « réglé » dans le fil de son propre message ?</li>
+        <li>Le problème apparaît-il dans le résumé du mardi tant qu'il est ouvert ?</li>
+      </ol>
+      <p>Si une réponse est non, l'alerte n'est pas prête. Un nouveau calcul qui publie une table doit aussi être inscrit au Sonar le jour où il est créé.</p>
+
+      <h2>Où on en est</h2>
+      <table>
+        <thead>
+          <tr><th>Règle</th><th>État au 30 novembre 2026</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Nouveau annoncé une fois, puis « réglé »</td>
+            <td><span class="etat fait">En place</span> pour la fraîcheur des tables. <span class="etat avenir">À venir</span> pour le retard entre deux étapes et la collecte par média, qui se répètent encore chaque matin, et pour l'alerte de synchronisation de la Vitrine.</td>
+          </tr>
+          <tr>
+            <td>Un message par problème, « réglé » dans le fil</td>
+            <td><span class="etat avenir">À venir</span>. Aujourd'hui, un seul message par passe regroupe tout.</td>
+          </tr>
+          <tr>
+            <td>Résumé du mardi</td>
+            <td><span class="etat fait">En place</span>. <span class="etat avenir">À venir</span> : la liste des problèmes ouverts avec leur âge.</td>
+          </tr>
+          <tr>
+            <td>Problème connu déclaré, donc plus d'alerte</td>
+            <td><span class="etat fait">En place</span> pour la déclaration publique. <span class="etat avenir">À venir</span> : le Sonar ne lit pas encore cette déclaration.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <footer>
+        Cette page est la référence. Les consignes des dépôts (<code>AGENTS.md</code>) y renvoient plutôt que de la recopier.
+      </footer>
+    </main>
+  </body>
+</html>
