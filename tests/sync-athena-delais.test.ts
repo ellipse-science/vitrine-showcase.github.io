@@ -4,12 +4,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // la compilation de la racine (cf. l'en-tête de tests/sync-athena.test.ts).
 import {
   ATHENA_APPEL_MS,
+  ATHENA_TENTATIVES,
   DelaiDepasse,
   EXTERNE_MS,
   ORCHESTRATION_MS,
   PG_REQUETE_MS,
   TRANCHE_MS,
   avecDelai,
+  avecRelance,
   tempsRestant,
 } from "@/workers/api/src/delai";
 import { triggerDeployHooks } from "@/workers/api/src/deploy-hooks";
@@ -65,6 +67,63 @@ describe("sync-athena — délais des appels réseau", () => {
     expect(ORCHESTRATION_MS).toBeLessThan(15 * 60_000);
     expect(PG_REQUETE_MS).toBeLessThan(TRANCHE_MS);
     expect(ATHENA_APPEL_MS).toBeLessThan(TRANCHE_MS);
+  });
+
+  it("avecRelance relance un appel expiré et rend la réponse de la 2e tentative", async () => {
+    vi.useFakeTimers();
+    let n = 0;
+    const r = avecRelance(
+      () => (++n === 1 ? new Promise<string>(() => {}) : Promise.resolve("page")),
+      1_000,
+      "Athena GetQueryResults",
+      2,
+    );
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(r).resolves.toBe("page");
+    expect(n).toBe(2);
+  });
+
+  it("avecRelance abandonne la requête expirée (son signal), pas la suivante", async () => {
+    vi.useFakeTimers();
+    const signaux: AbortSignal[] = [];
+    const r = avecRelance(
+      (signal) => {
+        signaux.push(signal);
+        return signaux.length === 1 ? new Promise<string>(() => {}) : Promise.resolve("ok");
+      },
+      1_000,
+      "x",
+      2,
+    );
+    await vi.advanceTimersByTimeAsync(1_000);
+    await r;
+    expect(signaux[0].aborted).toBe(true);
+    expect(signaux[1].aborted).toBe(false);
+  });
+
+  it("avecRelance ne relance pas une autre erreur (HTTP 4xx, 5xx déjà relancés par aws4fetch)", async () => {
+    let n = 0;
+    const r = avecRelance(() => { n++; return Promise.reject(new Error("HTTP 400")); }, 1_000, "x", 2);
+    await expect(r).rejects.toThrow("HTTP 400");
+    expect(n).toBe(1);
+  });
+
+  it("avecRelance abandonne après la dernière tentative, et le message le dit", async () => {
+    vi.useFakeTimers();
+    let n = 0;
+    const r = avecRelance(() => { n++; return new Promise<never>(() => {}); }, 1_000, "Athena GetQueryResults", 2);
+    const attente = expect(r).rejects.toThrow(
+      "Athena GetQueryResults (2 tentatives) : délai dépassé (1000 ms)",
+    );
+    await vi.advanceTimersByTimeAsync(2_000);
+    await attente;
+    expect(n).toBe(2);
+  });
+
+  it("les relances Athena tiennent dans une tranche", () => {
+    // Pire cas d'UN appel : toutes ses tentatives expirent.
+    expect(ATHENA_TENTATIVES).toBeGreaterThanOrEqual(2);
+    expect(ATHENA_APPEL_MS * ATHENA_TENTATIVES).toBeLessThan(TRANCHE_MS);
   });
 
   it("les Deploy Hooks partent avec un délai (AbortSignal)", async () => {
