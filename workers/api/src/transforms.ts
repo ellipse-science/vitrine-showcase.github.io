@@ -60,3 +60,40 @@ export function polimetreCutoff(weekEndDates: (string | null)[]): string | null 
   const max = valid.reduce((a, b) => (a > b ? a : b)).slice(0, 10)
   return isoDaysAgo(POLIMETRE_KEEP_DAYS, new Date(`${max}T00:00:00Z`))
 }
+
+/** Clause WHERE poussée DANS Athena, pour ne rapatrier que ce qui sera gardé.
+ *  Les filtres JS (keepHeadlineRow, rowsUpTo, polimetreCutoff) restent en aval
+ *  comme ceinture et bretelles : cette clause doit en être l'exact équivalent.
+ *  - headline : 14 jours ancrés sur l'horloge ;
+ *  - gel (`freeze_at`) : week_end_date au plus à la date de gel ;
+ *  - polimetre : 70 jours sous le DERNIER instantané gardé (gel compris),
+ *    ancrés sur la donnée comme polimetreCutoff.
+ *  polimetre_plus était lu ENTIER (8 pages, 22 Mo au 2026-11-30) puis à moitié
+ *  jeté par le gel : sa table, la plus lourde, échouait le plus souvent. */
+export function athenaWhere(spec: {
+  athena: string
+  filter: string | null
+  freeze_at?: string
+}): string {
+  const ident = (n: string) => `"${n.replaceAll('"', '""')}"`
+  const conditions: string[] = []
+  if (spec.filter === 'headline_events_window') {
+    conditions.push(`${ident('date_utc')} >= date_add('day', -${HEADLINE_KEEP_DAYS}, current_date)`)
+  }
+  let gel = ''
+  if (spec.freeze_at) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(spec.freeze_at)) {
+      throw new Error(`freeze_at invalide : « ${spec.freeze_at} » (attendu AAAA-MM-JJ)`)
+    }
+    gel = `${ident('week_end_date')} <= DATE '${spec.freeze_at}'`
+    conditions.push(gel)
+  }
+  if (spec.filter === 'polimetre_plus_recent') {
+    const dernier =
+      `SELECT max(${ident('week_end_date')}) FROM ${ident(spec.athena)}` + (gel ? ` WHERE ${gel}` : '')
+    conditions.push(
+      `${ident('week_end_date')} >= date_add('day', -${POLIMETRE_KEEP_DAYS}, (${dernier}))`,
+    )
+  }
+  return conditions.length ? ` WHERE ${conditions.join(' AND ')}` : ''
+}
