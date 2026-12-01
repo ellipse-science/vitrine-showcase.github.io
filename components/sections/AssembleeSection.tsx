@@ -1,4 +1,5 @@
 import { DOSSIER_ARCHIVE_ASSEMBLEE_43E, loadArchiveAssemblee43e, loadAssemblee, type AssembleeData } from "@/lib/data/assemblee";
+import { profilLegislature } from "@/lib/cartes/legislatures";
 import { preparerCartesAttente, preparerCartesSite } from "@/lib/cartes/site";
 import { AssembleeClient } from "@/components/interactive/AssembleeClient";
 
@@ -27,7 +28,10 @@ export async function AssembleeSection({ asOfIso, editionKey }: { asOfIso?: stri
   if (!data) return null;
   // Les fiches des cartes de député (numéro, rareté, fonctions, parcours…),
   // AU BUILD, par la même fabrique que les cartes imprimées (lib/cartes).
-  const cartes = data.legislatureCourante ? undefined
+  // La législature en cours, dès ses premiers débats, a ses cartes à son profil
+  // (revue d'Adrien sur vitrine#1054 : elle n'en avait plus aucune).
+  const cartes = data.legislatureCourante
+    ? await preparerCartesSite(data, undefined, profilLegislature(data.legislatureCourante))
     : await preparerCartesSite(data, data.archiveFigee ? DOSSIER_ARCHIVE_ASSEMBLEE_43E : undefined);
   const archive = !editionKey && data.legislatureCourante ? await loadArchiveAssemblee43e() : null;
   const archive43e = archive ? {
