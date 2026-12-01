@@ -1170,6 +1170,20 @@
                     <div class="info-badge">📋 Cliquer pour voir colonnes</div>
                 </div>
             </div>
+            <div class="chaine-libelle">Référentiel parlementaire</div>
+            <div class="pipeline-content">
+                <div class="node node-source">dim-qc-parliament
+                    <div class="node-detail">CSV versionnés des personnes, sièges, mandats, fonctions, élections, périodes et comptes sociaux</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="node node-etl">Stack dimqcparliament-stack
+                    <div class="node-detail">Chaque partition relève ses dépôts toutes les 30 minutes</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="node node-table">dim-qc-parliament-{persons,seats,mandates,functions,election-results,periods,social-accounts}
+                    <div class="node-detail">Une table Glue par partition dans datawarehouse. Conversion à 03h03, 07h03, 11h03, 15h03, 19h03 et 23h03, heure de Montréal.</div>
+                </div>
+            </div>
         </div>
 
         <!-- AGORA : LES CANDIDATS SUR LES RÉSEAUX (module du miroir de travail, DEV seulement) -->
