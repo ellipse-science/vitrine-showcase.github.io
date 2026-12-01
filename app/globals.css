@@ -3694,6 +3694,18 @@
     flex: 0 0 340px;
     width: 340px;
   }
+  /* Renvoi vers la fiche Agora+ (poltext.org), sous la carte et son parcours. */
+  .carte-agora {
+    display: block;
+    margin-top: 8px;
+    padding: 6px 9px;
+    border: 1px solid color-mix(in srgb, var(--pc) 28%, var(--rule-faint));
+    color: var(--ink);
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+  .carte-agora:hover { background: color-mix(in srgb, var(--pc) 7%, transparent); text-decoration: underline; }
+  .carte-agora:focus-visible { outline: 2px solid var(--cordovan); outline-offset: 2px; }
   /* Avis compact sous une carte : le parcours reste visible sans imposer la
      hauteur de toute la frise. Le <details> natif conserve le clic, le clavier
      et l'état ouvert sans ajouter de gestion React. */
@@ -11187,6 +11199,23 @@ a.social-infobulle-texte:hover, a.social-infobulle-texte:focus-visible { color: 
   fill: rgba(243, 236, 221, 0.75);
 }
 .deck-carre--sans-enjeu .deck-enjeu-nom { fill: rgba(243, 236, 221, 0.6); }
+/* LA VARIANTE MOBILE (2026-11-27, revue d'Adrien sur #1057) : sous 769 px, le
+   deck fait de 79 à 100 px et le texte du plateau (6,6 et 5,2 unités de
+   viewBox) tombait à 5 et 4 px. L'écran n'y garde que le symbole, centré et
+   agrandi, et l'enjeu se lit sous le sigle, en texte HTML. */
+.deck-symbole--seul,
+.deck-legende { display: none; }
+.deck-legende {
+  width: 100%;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.deck-legende-nom { font-weight: 600; }
+.deck-legende-part { font-style: italic; color: var(--ink-soft); white-space: nowrap; }
 /* LE CHÂSSIS (2026-11-25, retour de Jules) : un filet de 1 px ne disait pas
    « console de DJ ». Le cadre prend le graphite des decks, en bord épais à
    coins vifs (arrondis, il rappelait trop le module des réseaux sociaux), avec un liseré clair à
@@ -11277,6 +11306,11 @@ a.social-infobulle-texte:hover, a.social-infobulle-texte:focus-visible { color: 
   .deck-identite { height: 24px; gap: 3px; }
   .deck-rang { min-width: 16px; height: 19px; font-size: 10px; }
   .deck-parti { min-width: 0; padding: 2px 4px; font-size: 11px; }
+  .deck-enjeu-nom,
+  .deck-enjeu-part,
+  .deck-symbole:not(.deck-symbole--seul) { display: none; }
+  .deck-symbole--seul { display: inline; }
+  .deck-legende { display: block; }
 }
 @media (max-width: 640px) {
   .deck-carre { max-width: 84px; }
