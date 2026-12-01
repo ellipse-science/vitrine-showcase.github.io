@@ -608,8 +608,36 @@ jobs:
       # RÉSULTAT : les député·es affiché·es sans entrée dans l'index des
       # portraits (issue #1028). Les noms passent par l'environnement et jq :
       # une apostrophe dans un nom casserait un JSON écrit à la main.
-      - name: Warn Slack if displayed deputies have no portrait
+      #
+      # LOGIQUE SONAR (AGENTS.md, règle 12) : un problème nouveau est annoncé
+      # une fois, pas chaque nuit. Du 27 au 29 nov. 2026, la même alerte est
+      # partie trois nuits de suite pour les deux mêmes député·es. Un job n'a
+      # pas de mémoire : on s'en donne une avec le cache d'Actions, dont la clé
+      # est l'empreinte de la liste. Même liste que la nuit d'avant -> la clé
+      # existe -> silence. Liste différente -> nouvelle clé -> on annonce. Le
+      # `::warning::` du run, lui, reste écrit chaque nuit.
+      - name: Empreinte des cartes sans portrait
+        id: empreinte_sans_portrait
         if: steps.deputy_photos.outputs.sans_portrait != '' && steps.deputy_photos.outputs.sans_portrait != '0'
+        env:
+          SANS_PORTRAIT: ${{ steps.deputy_photos.outputs.sans_portrait }}
+          EXEMPLES: ${{ steps.deputy_photos.outputs.sans_portrait_exemples }}
+        run: |
+          mkdir -p .sonar-deja-dit
+          printf '%s|%s' "$SANS_PORTRAIT" "$EXEMPLES" > .sonar-deja-dit/sans-portrait.txt
+          echo "cle=sonar-sans-portrait-$(sha256sum .sonar-deja-dit/sans-portrait.txt | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Cette liste a-t-elle déjà été annoncée ?
+        id: deja_dit
+        if: steps.empreinte_sans_portrait.outputs.cle != ''
+        continue-on-error: true
+        uses: actions/cache@v6
+        with:
+          path: .sonar-deja-dit
+          key: ${{ steps.empreinte_sans_portrait.outputs.cle }}
+
+      - name: Warn Slack if displayed deputies have no portrait
+        if: steps.deputy_photos.outputs.sans_portrait != '' && steps.deputy_photos.outputs.sans_portrait != '0' && steps.deja_dit.outputs.cache-hit != 'true'
         env:
           SANS_PORTRAIT: ${{ steps.deputy_photos.outputs.sans_portrait }}
           EXEMPLES: ${{ steps.deputy_photos.outputs.sans_portrait_exemples }}
