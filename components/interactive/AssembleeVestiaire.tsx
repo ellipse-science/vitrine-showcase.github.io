@@ -6,6 +6,7 @@ import { slugCirco } from "@/lib/cartes/fonctions";
 import type { CarteSite } from "@/lib/cartes/site";
 import { CarteDepute, carteComplete, chargerPolices, prechargerPortraits, type ContexteCartes } from "@/components/interactive/CarteDepute";
 import { POLICES_VERSO } from "@/lib/cartes/faces";
+import { lienAgoraPlus } from "@/lib/data/agoraPlus";
 import type { PartyKey } from "@/lib/data/parties";
 import { SymboleEnjeu } from "@/components/interactive/SymboleEnjeu";
 
@@ -202,6 +203,18 @@ function ParliamentaryHistory({ segments }: { segments: AffiliationSegment[] }) 
         </ol>
       </div>
     </details>
+  );
+}
+
+/** Le renvoi vers la fiche complète de l'élu·e sur Agora+ (lib/data/agoraPlus.ts). */
+function LienAgoraPlus({ deputy }: { deputy: DeputyRow }) {
+  const href = lienAgoraPlus(deputy.id);
+  if (!href) return null;
+  return (
+    <a className="carte-agora" href={href} target="_blank" rel="noopener">
+      Fiche complète sur Agora+<span aria-hidden="true">{"\u00a0"}↗</span>
+      <span className="visually-hidden"> (nouvel onglet)</span>
+    </a>
   );
 }
 
@@ -853,6 +866,7 @@ export function AssembleeVestiaire({ rows, shadowRows, cartes = [], contexte = n
                   {dep.affiliationHistory && (
                     <ParliamentaryHistory segments={dep.affiliationHistory} />
                   )}
+                  <LienAgoraPlus deputy={dep} />
                 </div>
               ))}
             </div>
