@@ -3697,14 +3697,13 @@
   /* Renvoi vers la fiche Agora+ (poltext.org), sous la carte et son parcours. */
   .carte-agora {
     display: block;
-    margin-top: 8px;
-    padding: 6px 9px;
-    border: 1px solid color-mix(in srgb, var(--pc) 28%, var(--rule-faint));
-    color: var(--ink);
-    font-size: 0.85rem;
+    margin-top: 6px;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    text-align: right;
     text-decoration: none;
   }
-  .carte-agora:hover { background: color-mix(in srgb, var(--pc) 7%, transparent); text-decoration: underline; }
+  .carte-agora:hover { color: var(--ink); text-decoration: underline; }
   .carte-agora:focus-visible { outline: 2px solid var(--cordovan); outline-offset: 2px; }
   /* Avis compact sous une carte : le parcours reste visible sans imposer la
      hauteur de toute la frise. Le <details> natif conserve le clic, le clavier
