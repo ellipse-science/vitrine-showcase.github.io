@@ -1,5 +1,11 @@
 [
   {
+    "pr": 1080,
+    "date": "2026-12-01T23:33:44Z",
+    "note": "Le lien vers la fiche Agora+ se fait plus discret sous chaque carte.",
+    "version": null
+  },
+  {
     "pr": 1079,
     "date": "2026-12-01T22:48:58Z",
     "note": "Chaque carte de député·e renvoie maintenant à sa fiche complète sur Agora+.",
