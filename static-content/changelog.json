@@ -1,5 +1,11 @@
 [
   {
+    "pr": 1079,
+    "date": "2026-12-01T22:48:58Z",
+    "note": "Chaque carte de député·e renvoie maintenant à sa fiche complète sur Agora+.",
+    "version": null
+  },
+  {
     "pr": 1071,
     "date": "2026-12-01T22:22:52Z",
     "note": "Les cartes des élu·es de la 44e législature restent dans les casiers après la première séance.",
