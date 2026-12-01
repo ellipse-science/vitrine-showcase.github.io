@@ -1,5 +1,17 @@
 [
   {
+    "pr": 1061,
+    "date": "2026-11-30T19:30:45Z",
+    "note": "Sur téléphone, le nom de l'enjeu associé à chaque parti s'affiche maintenant sous son deck, en caractères lisibles.",
+    "version": "2.59.0-beta.4"
+  },
+  {
+    "pr": 1073,
+    "date": "2026-11-30T19:15:25Z",
+    "note": "Le site se met à jour plus régulièrement, car une lecture de données momentanément lente est maintenant reprise au lieu de bloquer la mise à jour.",
+    "version": null
+  },
+  {
     "pr": 1066,
     "date": "2026-11-29T19:21:39Z",
     "note": "Rien ne change pour le site : une alerte interne ne se répète plus chaque nuit.",

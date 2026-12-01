@@ -8,7 +8,7 @@
 // (directive d'émancipation du 2026-08-19 : la chaîne planifiée vit chez
 // Cloudflare, cf. docs/superpowers/specs/2026-08-19-emancipation-totale-design.md).
 import { AwsClient } from 'aws4fetch'
-import { ATHENA_APPEL_MS, ATHENA_PAGES_MAX, avecDelai } from './delai'
+import { ATHENA_APPEL_MS, ATHENA_PAGES_MAX, ATHENA_TENTATIVES, avecRelance } from './delai'
 
 export interface AthenaConfig {
   accessKeyId: string
@@ -48,25 +48,31 @@ export class AthenaClient {
   }
 
   /** Un appel Athena, borné par ATHENA_APPEL_MS (réponse ET corps) : sans
-   *  borne, une connexion tombée sans erreur pendait toute la passe (cf. delai.ts). */
+   *  borne, une connexion tombée sans erreur pendait toute la passe (cf. delai.ts).
+   *  Un délai dépassé est relancé (ATHENA_TENTATIVES) avec le MÊME corps : les
+   *  trois appels sont idempotents (StartQueryExecution garde son
+   *  ClientRequestToken, GetQueryResults son NextToken). */
   private async call<T>(target: string, body: unknown): Promise<T> {
-    return avecDelai(
-      (async () => {
+    const corps = JSON.stringify(body)
+    return avecRelance(
+      async (signal) => {
         const res = await this.aws.fetch(this.endpoint, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/x-amz-json-1.1',
             'X-Amz-Target': `AmazonAthena.${target}`,
           },
-          body: JSON.stringify(body),
+          body: corps,
+          signal,
         })
         if (!res.ok) {
           throw new Error(`Athena ${target} : HTTP ${res.status} ${await res.text()}`)
         }
         return (await res.json()) as T
-      })(),
+      },
       ATHENA_APPEL_MS,
       `Athena ${target}`,
+      ATHENA_TENTATIVES,
     )
   }
 
