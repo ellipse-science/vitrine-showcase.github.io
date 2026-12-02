@@ -1,5 +1,11 @@
 [
   {
+    "pr": 1070,
+    "date": "2026-12-02T00:55:03Z",
+    "note": "La méthodologie précise qu'un second modèle prend le relais quand le premier ne répond pas, et que ces cas sont marqués.",
+    "version": null
+  },
+  {
     "pr": 1080,
     "date": "2026-12-01T23:33:44Z",
     "note": "Le lien vers la fiche Agora+ se fait plus discret sous chaque carte.",
