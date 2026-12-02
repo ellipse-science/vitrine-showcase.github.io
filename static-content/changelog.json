@@ -1,5 +1,11 @@
 [
   {
+    "pr": 1082,
+    "date": "2026-12-02T15:20:44Z",
+    "note": "La page Méthodologie indique désormais aux moteurs de recherche son adresse de référence.",
+    "version": null
+  },
+  {
     "pr": 1068,
     "date": "2026-12-02T00:55:38Z",
     "note": "La méthodologie affiche la table du temps moyen en Une par média réellement utilisée, et précise comment ce temps est calculé.",
