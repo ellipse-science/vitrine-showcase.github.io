@@ -1,5 +1,11 @@
 [
   {
+    "pr": 1068,
+    "date": "2026-12-02T00:55:38Z",
+    "note": "La méthodologie affiche la table du temps moyen en Une par média réellement utilisée, et précise comment ce temps est calculé.",
+    "version": null
+  },
+  {
     "pr": 1070,
     "date": "2026-12-02T00:55:03Z",
     "note": "La méthodologie précise qu'un second modèle prend le relais quand le premier ne répond pas, et que ces cas sont marqués.",
