@@ -33,10 +33,12 @@ n'est pas vérifiée.
 | Raffineurs (R) | `aws-refiners` | `develop` | `develop` |
 | Infrastructure AWS | `aws-infra` | `develop` | `develop` |
 
-⚠️ **`aws-infra` et `aws-refiners` ont leurs propres règles.** Les branches y
-prennent le préfixe **`feature/`** — une branche `feat/` voit sa PR fermée. Et
-`aws-infra` déploie `develop` **directement en production** : sauf intention
-explicite, viser `develop`.
+⚠️ **`aws-infra` et `aws-refiners` ont leurs propres règles.** Vers `develop`,
+les préfixes acceptés sont `feature/` (aws-infra seulement), `feat/`, `fix/`,
+`refactor/`, `chore/` et `docs/` (check `check-source-branch` d'aws-infra,
+tableau de l'`AGENTS.md` d'aws-refiners). Dans les deux dépôts, `develop` se
+déploie dans le compte AWS **DEV** et `main` dans le compte **PROD** ; la
+production passe par une branche `release/` vers `main`.
 
 **Le miroir de travail est `dev.vitrinedemocratique.com`**, pas GitHub Pages.
 Voir [`environnements.md`](./environnements.md).
@@ -100,7 +102,7 @@ Elles sont automatiques, et toutes ont une raison écrite quelque part.
 
 ```bash
 # La prod tourne-t-elle sur le dernier code ? (vide = oui)
-git log --oneline origin/main..origin/main -- app lib components
+git log --oneline origin/main..origin/develop -- app lib components
 
 # Fraîcheur des données de l'API
 curl -s https://api.vitrinedemocratique.com/v1/health | python3 -m json.tool | head

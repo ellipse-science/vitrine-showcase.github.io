@@ -58,12 +58,12 @@ En cas de doute sur l'hébergement, c'est ce document qui fait foi.
   assumé (même `out/`, cf. l'en-tête du workflow). Elle **s'arrête sans
   prévenir** — gel du 30-08 à 20h14, découvert parce que dev servait un vieux
   build. Pour savoir laquelle des deux voies a publié, ou si rien n'a publié :
-  `gh api repos/ellipse-science/vitrine-showcase.github.io/commits/$(git rev-parse origin/main)/check-runs --jq '[.check_runs[]|select(.name|test("Cloudflare";"i"))|.conclusion]'`
-  Vide = le site ne l'a pas. Remède : `gh workflow run deploy-dev-cloudflare.yml --ref main`.
+  `gh api repos/ellipse-science/vitrine-showcase.github.io/commits/$(git rev-parse origin/develop)/check-runs --jq '[.check_runs[]|select(.name|test("Cloudflare";"i"))|.conclusion]'`
+  Vide = le site ne l'a pas. Remède : `gh workflow run deploy-dev-cloudflare.yml --ref develop`.
 - **`main` n'avance que de deux façons** : les données automatiquement toutes
   les 4 h, et le code **uniquement par une fusion délibérée `develop → main`**.
   ⚠️ Un correctif fusionné dans `develop` **n'est pas en production**. Vérifier :
-  `git log --oneline origin/main..origin/main -- app lib components`
+  `git log --oneline origin/main..origin/develop -- app lib components`
 - `main` est protégé : PR + une approbation, **sans dérogation admin**.
 - **Pull requests** → `ci.yml` : type-check + build + tests. Rien de cassé
   n'atteint `develop`.

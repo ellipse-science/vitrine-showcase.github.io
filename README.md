@@ -2,13 +2,13 @@
 
 A media-focused data showcase by the [CAPP](https://capp-ulaval.ca/) — Centre d'analyse des politiques publiques (Université Laval). Tracks Quebec political coverage and parliamentary discourse, refreshed every four hours from AWS Athena.
 
-**Live:** https://ellipse.science/vitrine-showcase.github.io/
+**Live:** https://vitrinedemocratique.com (production, `main`) · https://dev.vitrinedemocratique.com (work mirror, `develop`, behind Cloudflare Access)
 
 **Nouveau dans l'équipe ?** Commence par [ONBOARDING.md](./ONBOARDING.md) — la carte des 3 repos, les règles de survie et le workflow de PR.
 
 ## Stack
 
-- **Next.js 16** (App Router) with **static export** — produces a plain `out/` directory served by GitHub Pages
+- **Next.js 16** (App Router) with **static export** — produces a plain `out/` directory served by Cloudflare Pages
 - **React 19** Server Components for build-time data hydration; Client Components for interactive bits (tab switchers, the live countdown)
 - **TypeScript** (strict)
 - The maquette's CSS lives verbatim in `app/globals.css` — no CSS framework
@@ -70,13 +70,13 @@ llm_context/                  Long-form architecture / design references
 
 ## Deployment
 
-Push to `develop` → `.github/workflows/deploy.yml` runs `npm ci && npm run build` and publishes `out/` to GitHub Pages. Deploy is typically live within ~2 minutes of merge.
+Push to `develop` → `dev.vitrinedemocratique.com` is rebuilt on Cloudflare Pages (Cloudflare's Git integration and `.github/workflows/deploy-dev-cloudflare.yml`; see `AGENTS.md`). Production (`vitrinedemocratique.com`) only moves through a deliberate `develop → main` PR (check `garde-promotion`). The former GitHub Pages mirror was switched off on 2026-08-30. Details: [`docs/reference/environnements.md`](./docs/reference/environnements.md).
 
 PRs trigger `.github/workflows/ci.yml` which runs the type-checker and full build — no flaky regressions reach `develop`.
 
 ## Data pipeline
 
-Data is pulled from AWS Athena every 4 hours by `scripts/fetch_data.R`, run via `.github/workflows/refresh-data.yml` triggered externally by [cron-job.org](https://cron-job.org/). The script reads the whitelist in `scripts/tables.json` and commits JSON to `public/data/`. The build then bakes those values into the page at build time — no runtime fetch.
+Data is pulled from AWS Athena every 4 hours by `scripts/fetch_data.R`, run via `.github/workflows/refresh-data.yml`, triggered by its own `schedule:` (cron-job.org no longer triggers it since 2026-08-19). The script reads the whitelist in `scripts/tables.json` and commits JSON to `public/data/`. The build then bakes those values into the page at build time — no runtime fetch.
 
 To add a new dataset, see [docs/reference/architecture.md § Data pipeline](./docs/reference/architecture.md#data-pipeline).
 
@@ -99,7 +99,7 @@ The masthead, sub-nav, pulse-band, headlines, treemap, partners, and footer live
 - [`CLAUDE.md`](./CLAUDE.md) — detailed architecture for AI / new contributors
 - [`AGENTS.md`](./AGENTS.md) — short rules for AI agents touching this repo
 - [`design_language.md`](./design_language.md) — visual design specification
-- [`docs/cloudflare-pages-migration.md`](./docs/cloudflare-pages-migration.md) — deferred plan to move off GitHub Pages
+- [`docs/cloudflare-pages-migration.md`](./docs/cloudflare-pages-migration.md) — historical plan of the move off GitHub Pages (done; switched off on 2026-08-30)
 - [`llm_context/`](./llm_context/) — long-form references (vision, narrative, UI guidelines)
 
 ## License
