@@ -52,6 +52,11 @@ la balise injectée envoie `POST https://www.radarplus.org/cdn-cgi/rum` → 204,
 même. Aucune balise dans le code du site : un seul `cloudflareinsights` attendu. Pas de
 chiffres avant le 24 octobre 2026 (le site était sur GitHub Pages, sans mesure).
 
+**Sites liés depuis la Vitrine, sans mesure** (constaté le 3 décembre 2026) : polimetre.org
+(zone Cloudflare, mais aucune balise Web Analytics dans la page) et Agora+
+(ellipse.science/agora-plus, hors Cloudflare). Ce skill ne donne aucun chiffre pour eux :
+le dire plutôt que d'en estimer.
+
 ## 2. Accès : la session du tableau de bord, jamais un jeton
 
 - Les garde-fous de l'équipe interdisent à un agent de lire un fichier de secrets (`.env`,
