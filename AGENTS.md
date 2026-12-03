@@ -58,12 +58,12 @@ En cas de doute sur l'hébergement, c'est ce document qui fait foi.
   assumé (même `out/`, cf. l'en-tête du workflow). Elle **s'arrête sans
   prévenir** — gel du 30-08 à 20h14, découvert parce que dev servait un vieux
   build. Pour savoir laquelle des deux voies a publié, ou si rien n'a publié :
-  `gh api repos/ellipse-science/vitrine-showcase.github.io/commits/$(git rev-parse origin/main)/check-runs --jq '[.check_runs[]|select(.name|test("Cloudflare";"i"))|.conclusion]'`
-  Vide = le site ne l'a pas. Remède : `gh workflow run deploy-dev-cloudflare.yml --ref main`.
+  `gh api repos/ellipse-science/vitrine-showcase.github.io/commits/$(git rev-parse origin/develop)/check-runs --jq '[.check_runs[]|select(.name|test("Cloudflare";"i"))|.conclusion]'`
+  Vide = le site ne l'a pas. Remède : `gh workflow run deploy-dev-cloudflare.yml --ref develop`.
 - **`main` n'avance que de deux façons** : les données automatiquement toutes
   les 4 h, et le code **uniquement par une fusion délibérée `develop → main`**.
   ⚠️ Un correctif fusionné dans `develop` **n'est pas en production**. Vérifier :
-  `git log --oneline origin/main..origin/main -- app lib components`
+  `git log --oneline origin/main..origin/develop -- app lib components`
 - `main` est protégé : PR + une approbation, **sans dérogation admin**.
 - **Pull requests** → `ci.yml` : type-check + build + tests. Rien de cassé
   n'atteint `develop`.
@@ -148,7 +148,7 @@ En cas d'hésitation entre deux niveaux, prends le plus bas.
     2. Le reste de la semaine : silence. Pas de message quotidien, pas de rappel d'une panne déjà annoncée.
     3. Un **résumé par semaine** part toujours, avec ou sans problème (digest du mardi 8 h). C'est aussi la preuve de vie du Sonar.
 
-    **Test avant d'ajouter ou de modifier une alerte** : garde-t-elle la mémoire de ce qu'elle a déjà dit (issue ouverte, cache, état dans R2)? Sinon elle repartira à chaque passe : ce qui dure va dans le résumé hebdomadaire. Une alerte dit quoi, depuis quand et quoi faire, en mots. **Aucun check CI ne vérifie cette règle.** Dérogation connue au 2026-11-29 : l'alerte « sync-athena : échec(s) » de `workers/api` repart à chaque passe ratée.
+    **Test avant d'ajouter ou de modifier une alerte** : garde-t-elle la mémoire de ce qu'elle a déjà dit (issue ouverte, cache, état dans R2)? Sinon elle repartira à chaque passe : ce qui dure va dans le résumé hebdomadaire. Une alerte dit quoi, depuis quand et quoi faire, en mots. **Aucun check CI ne vérifie cette règle.** Exemple : les alertes de `workers/api` gardent leur mémoire dans R2 (`sonar/sync-athena-etat.json`, #1069).
 
 ## Module naming + signalement labels (triage)
 

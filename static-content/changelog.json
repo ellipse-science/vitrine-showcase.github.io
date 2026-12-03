@@ -1,5 +1,35 @@
 [
   {
+    "pr": 1082,
+    "date": "2026-12-02T15:20:44Z",
+    "note": "La page Méthodologie indique désormais aux moteurs de recherche son adresse de référence.",
+    "version": null
+  },
+  {
+    "pr": 1068,
+    "date": "2026-12-02T00:55:38Z",
+    "note": "La méthodologie affiche la table du temps moyen en Une par média réellement utilisée, et précise comment ce temps est calculé.",
+    "version": null
+  },
+  {
+    "pr": 1070,
+    "date": "2026-12-02T00:55:03Z",
+    "note": "La méthodologie précise qu'un second modèle prend le relais quand le premier ne répond pas, et que ces cas sont marqués.",
+    "version": null
+  },
+  {
+    "pr": 1080,
+    "date": "2026-12-01T23:33:44Z",
+    "note": "Le lien vers la fiche Agora+ se fait plus discret sous chaque carte.",
+    "version": null
+  },
+  {
+    "pr": 1079,
+    "date": "2026-12-01T22:48:58Z",
+    "note": "Chaque carte de député·e renvoie maintenant à sa fiche complète sur Agora+.",
+    "version": null
+  },
+  {
     "pr": 1071,
     "date": "2026-12-01T22:22:52Z",
     "note": "Les cartes des élu·es de la 44e législature restent dans les casiers après la première séance.",

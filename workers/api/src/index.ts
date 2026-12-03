@@ -38,6 +38,14 @@
 import { neon } from '@neondatabase/serverless'
 import { runSync } from './sync'
 import { notifySlack, runAthenaSync, triggerDeployHooks, type SyncAthenaEnv } from './sync-athena'
+import {
+  CLE_ETAT_ALERTE_SYNC,
+  deciderAlerte,
+  etatSiNonLivre,
+  lireEtatsAlertes,
+  type CleAlerte,
+  type EtatsAlertes,
+} from './alerte-sync-logic'
 import { santeDesTables } from './health-logic'
 import { TABLES } from './tables'
 import { authenticate, recordUsage } from './auth'
@@ -202,6 +210,38 @@ export default {
             console.error('SELF absent : orchestration impossible')
             return
           }
+          // MÉMOIRE DES ALERTES (logique Sonar, AGENTS.md règle 12, #1065) :
+          // lue une fois dans R2, écrite une fois en fin de passe. Muette en cas
+          // d'erreur de R2 : sans mémoire lisible, un problème est annoncé comme
+          // avant ; une écriture ratée ne fait jamais échouer la passe.
+          let memoire: EtatsAlertes = {}
+          if (env.ART_BUCKET) {
+            try {
+              const obj = await env.ART_BUCKET.get(CLE_ETAT_ALERTE_SYNC)
+              if (obj) memoire = lireEtatsAlertes(await obj.json())
+            } catch (err) {
+              console.warn('mémoire des alertes illisible :', err)
+            }
+          }
+          const signaler = async (cle: CleAlerte, details: string[]): Promise<void> => {
+            const avant = memoire[cle]
+            const d = deciderAlerte(cle, avant, details, new Date().toISOString())
+            // La transition n'est validée que si Slack a accepté le message :
+            // sinon une annonce perdue laisserait les passes suivantes muettes.
+            const livre = d.message ? await notifySlack(env, d.message) : true
+            memoire[cle] = livre ? d.etat : etatSiNonLivre(avant, d.etat)
+          }
+          const ecrireMemoire = async (): Promise<void> => {
+            if (!env.ART_BUCKET) return
+            try {
+              await env.ART_BUCKET.put(CLE_ETAT_ALERTE_SYNC, JSON.stringify(memoire), {
+                httpMetadata: { contentType: 'application/json' },
+              })
+            } catch (err) {
+              console.warn('mémoire des alertes non écrite :', err)
+            }
+          }
+
           const failed: string[] = []
           let synced = 0
           let offset: number | null = 0
@@ -296,11 +336,12 @@ export default {
               // lit dans son fichier publié. Mais si personne ne le dit, la
               // dérive s'installe et l'économie fond table par table sans
               // que quiconque s'en aperçoive.
-              if (snapshotSkipped.length > 0) {
-                await notifySlack(
-                  env,
-                  `instantané : ${snapshotSkipped.length} table(s) hors copie (le site les lit dans les fichiers publiés) : ${snapshotSkipped.join(' ; ')}`,
-                )
+              // Logique Sonar : annoncé une fois, puis au retour dans la copie.
+              // Une liste vide ne prouve le retour qu'après une passe COMPLÈTE :
+              // une table hors copie qui échoue maintenant dans Athena sort de
+              // `snapshotSkipped` pour entrer dans `failed`, sans être revenue.
+              if (snapshotSkipped.length > 0 || failed.length === 0) {
+                await signaler('hors-copie', snapshotSkipped)
               }
             } catch (err) {
               const message = err instanceof Error ? err.message : String(err)
@@ -366,22 +407,27 @@ export default {
           // TOUT OU RIEN, POUR LES BUILDS SEULEMENT. Une table en échec ne
           // doit pas publier un site à moitié rafraîchi ; elle n'empêche pas
           // pour autant l'instantané d'exister (cf. plus haut).
+          //
+          // LOGIQUE SONAR (AGENTS.md règle 12, #1065) : l'échec est annoncé à
+          // la première passe ratée, puis au retour à la normale — plus à
+          // chaque passe.
+          await signaler('sync', failed)
           if (failed.length > 0) {
-            await notifySlack(
-              env,
-              `sync-athena : échec(s) : ${failed.join(' ; ')} ; builds NON déclenchés.`,
-            )
+            console.error(`sync-athena : échec(s) : ${failed.join(' ; ')} ; builds NON déclenchés.`)
+            await ecrireMemoire()
             return
           }
 
           if (env.SYNC_TRIGGER_DEPLOYS === 'true') {
+            let echecHook: string[] = []
             try {
               await triggerDeployHooks(env)
             } catch (err) {
-              const message = err instanceof Error ? err.message : String(err)
-              await notifySlack(env, `sync-athena : données écrites mais hook en échec : ${message}`)
+              echecHook = [err instanceof Error ? err.message : String(err)]
             }
+            await signaler('hook', echecHook)
           }
+          await ecrireMemoire()
         })(),
       )
       return

@@ -42,9 +42,9 @@ Use `lib/data/parties.ts` + `components/sections/PartisCouvertureSection.tsx` + 
 
 1. Edit `aws-refiners/refiners/<refiner-name>/runtime.R`
 2. Test locally if possible (mock data or direct Athena query)
-3. Commit and merge to `develop` in `aws-refiners` → ECR push → auto-redeploy to DEV Lambda (via PR #102 mechanism)
-4. Inspect output in Athena DEV (R snippet in [`aws-backend.md`](./aws-backend.md)) or wait for next scheduled run
-5. Once validated: open a PR to `develop` in `aws-refiners` for production
+3. Open a PR to `develop` in `aws-refiners` (`pr.yml` builds the image for validation). Once approved and merged, `deploy.yml` pushes the image to the DEV ECR and the Lambda redeploys itself (`RedeployServiceOnNewImagePushedToEcr` in aws-infra)
+4. Since 2026-11-21 almost every refiner runs in PROD only (`active: isProd(envName)` in `refiners.ts`): to ship, graduate the commit to `main` through a `release/<name>` branch (cherry-pick, see aws-refiners `AGENTS.md`). A push to `main` pushes the image to the PROD ECR
+5. Inspect output in Athena (R snippet in [`aws-backend.md`](./aws-backend.md)) or wait for the next scheduled run
 
 ## How to change a refiner schedule
 

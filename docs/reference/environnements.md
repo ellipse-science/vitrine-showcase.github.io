@@ -116,7 +116,7 @@ déploiement Cloudflare confirmé) et ce qu'il n'a **pas** pu voir.
 ```
 raffineurs (R, AWS Lambda) ──→ Athena
                                  │
-      GitHub Actions : fetch_data.R (toutes les 4 h, déclenché par cron-job.org)
+      GitHub Actions : fetch_data.R (toutes les 4 h, `schedule:` de refresh-data.yml)
                                  │
                  ┌───────────────┴───────────────┐
                  ▼                               ▼
@@ -183,8 +183,8 @@ Chacun a coûté du temps ; ils sont listés pour qu'ils ne le coûtent qu'une f
 | **`develop` ≠ prod** | La prod tourne sur du vieux code, données fraîches | Fusionner `develop → main` |
 | **`NEXT_PUBLIC_BASE_PATH`** | Absente ou vide, le site se sert à la racine : c'est le cas normal sur Cloudflare Pages, prod et dev | Ne la poser que pour un hôte qui servirait le site sous un sous-chemin |
 | **`NEXT_PUBLIC_SITE_ORIGIN` oubliée** | URL canoniques et cartes de partage pointent vers le dev | La poser sur chaque environnement |
-| **Branches `aws-infra`** | PR fermée sans explication | Préfixe **`feature/`**, jamais `feat/` |
-| **`aws-infra` cible `develop`** | Déploiement direct en **production** | Cibler **`develop`** |
+| **Branches `aws-infra`** | PR refusée par le check `check-source-branch` | Vers `develop` : `feature/`, `feat/`, `fix/`, `refactor/`, `chore/` ou `docs/`. Vers `main` : `release/` ou `hotfix/` |
+| **`aws-infra` : `develop` ≠ `main`** | `develop` se déploie dans le compte AWS **DEV**, `main` dans le compte **PROD** | Cibler **`develop`** ; la production passe par une branche `release/` vers `main` |
 | **CPU des Workers** | La synchro meurt à la 6ᵉ table, en silence | `fetch` = 10 ms de CPU, `scheduled` = 30 s. Travailler par tranches |
 | **Cron en UTC** | L'horaire dérive à chaque changement d'heure | Déjà réglé dans le code (`schedule.ts`) — ne pas « simplifier » |
 | **Tiret cadratin** | La garde `typographie` refuse la PR | Deux phrases, ou un deux-points |
@@ -203,7 +203,7 @@ curl -s https://api.vitrinedemocratique.com/v1/health | python3 -m json.tool | h
 curl -sI https://dev.vitrinedemocratique.com | head -1
 
 # La prod porte-t-elle le dernier code ? (doit être vide)
-git log --oneline origin/main..origin/main -- app lib components
+git log --oneline origin/main..origin/develop -- app lib components
 ```
 
 Cette dernière commande est la plus utile : **si elle affiche des commits, la
