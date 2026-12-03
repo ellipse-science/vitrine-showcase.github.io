@@ -245,8 +245,11 @@ async function writeTable(
   }
 }
 
-export async function notifySlack(env: SyncAthenaEnv, text: string): Promise<void> {
-  if (!env.SLACK_WEBHOOK_URL) return
+/** Poste dans Slack. Rend `true` seulement si Slack a accepté le message : les
+ *  alertes à mémoire (alerte-sync-logic.ts) ne valident leur transition qu'à
+ *  cette condition. Ne lève jamais. */
+export async function notifySlack(env: SyncAthenaEnv, text: string): Promise<boolean> {
+  if (!env.SLACK_WEBHOOK_URL) return false
   try {
     const res = await fetch(env.SLACK_WEBHOOK_URL, {
       method: 'POST',
@@ -254,9 +257,14 @@ export async function notifySlack(env: SyncAthenaEnv, text: string): Promise<voi
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }),
     })
-    if (res.status >= 300) console.error(`Slack a répondu ${res.status}`)
+    if (res.status >= 300) {
+      console.error(`Slack a répondu ${res.status}`)
+      return false
+    }
+    return true
   } catch (err) {
     console.error('Alerte Slack impossible :', err)
+    return false
   }
 }
 
