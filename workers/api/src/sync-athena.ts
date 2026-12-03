@@ -30,6 +30,7 @@ import type { SnapshotTableEntry } from './snapshot-logic'
 import { TABLES, type TableSpec } from './tables'
 import {
   HEADLINE_KEEP_DAYS,
+  athenaWhere,
   isoDaysAgo,
   keepHeadlineRow,
   normalizeValue,
@@ -97,14 +98,12 @@ async function fetchTableRows(
   spec: TableSpec,
 ): Promise<(string | null)[][]> {
   const colList = spec.cols.map(quoteIdent).join(', ')
-  // La fenêtre headline est poussée DANS Athena : rapatrier la table entière
-  // (4669 lignes aux blobs d'articles) dépassait les ressources du Worker
-  // (erreur 1102 constatée) ; filtrée à la source, il reste ~770 lignes.
-  // Le filtre JS en aval reste comme ceinture et bretelles.
-  const where =
-    spec.filter === 'headline_events_window'
-      ? ` WHERE ${quoteIdent('date_utc')} >= date_add('day', -${HEADLINE_KEEP_DAYS}, current_date)`
-      : ''
+  // Les fenêtres sont poussées DANS Athena (cf. athenaWhere) : rapatrier la
+  // table headline entière (4669 lignes aux blobs d'articles) dépassait les
+  // ressources du Worker (erreur 1102 constatée) ; filtrée à la source, il
+  // reste ~770 lignes. Même raison pour polimetre_plus. Les filtres JS en aval
+  // restent comme ceinture et bretelles.
+  const where = athenaWhere(spec)
   const id = await athena.start(
     `SELECT ${colList} FROM ${quoteIdent(spec.athena)}${where}`,
   )
@@ -246,8 +245,11 @@ async function writeTable(
   }
 }
 
-export async function notifySlack(env: SyncAthenaEnv, text: string): Promise<void> {
-  if (!env.SLACK_WEBHOOK_URL) return
+/** Poste dans Slack. Rend `true` seulement si Slack a accepté le message : les
+ *  alertes à mémoire (alerte-sync-logic.ts) ne valident leur transition qu'à
+ *  cette condition. Ne lève jamais. */
+export async function notifySlack(env: SyncAthenaEnv, text: string): Promise<boolean> {
+  if (!env.SLACK_WEBHOOK_URL) return false
   try {
     const res = await fetch(env.SLACK_WEBHOOK_URL, {
       method: 'POST',
@@ -255,9 +257,14 @@ export async function notifySlack(env: SyncAthenaEnv, text: string): Promise<voi
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }),
     })
-    if (res.status >= 300) console.error(`Slack a répondu ${res.status}`)
+    if (res.status >= 300) {
+      console.error(`Slack a répondu ${res.status}`)
+      return false
+    }
+    return true
   } catch (err) {
     console.error('Alerte Slack impossible :', err)
+    return false
   }
 }
 

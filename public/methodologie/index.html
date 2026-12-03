@@ -5,6 +5,7 @@
 <!-- garde-redaction: ok (séparateur du <title>, exception ratifiée par la PR #246) -->
 <title>Méthodologie — La Vitrine démocratique</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://vitrinedemocratique.com/methodologie/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,wght@0,400;0,500;0,700;0,900;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -559,22 +560,22 @@
       <table class="metho-table">
         <thead><tr><th>Code</th><th>Source</th><th>Langue</th><th>Temps moyen en Une (min)</th></tr></thead>
         <tbody>
-          <tr><td>JDM</td><td>Journal de Montréal</td><td>Français</td><td>143</td></tr>
-          <tr><td>LAP</td><td>La Presse</td><td>Français</td><td>121</td></tr>
-          <tr><td>LED</td><td>Le Devoir</td><td>Français</td><td>242</td></tr>
-          <tr><td>RCI</td><td>Radio-Canada Info</td><td>Français</td><td>160</td></tr>
-          <tr><td>TVA</td><td>TVA Nouvelles</td><td>Français</td><td>125</td></tr>
-          <tr><td>MG</td><td>Montreal Gazette</td><td>Anglais</td><td>241</td></tr>
-          <tr><td>CBC</td><td>CBC News</td><td>Anglais</td><td>159</td></tr>
-          <tr><td>CTV</td><td>CTV News</td><td>Anglais</td><td>228</td></tr>
-          <tr><td>GAM</td><td>Globe &amp; Mail</td><td>Anglais</td><td>326</td></tr>
-          <tr><td>GN</td><td>Global News</td><td>Anglais</td><td>375</td></tr>
-          <tr><td>NP</td><td>National Post</td><td>Anglais</td><td>249</td></tr>
-          <tr><td>TTS</td><td>Toronto Star</td><td>Anglais</td><td>221</td></tr>
-          <tr><td>VS</td><td>Vancouver Sun</td><td>Anglais</td><td>505</td></tr>
+          <tr><td>JDM</td><td>Journal de Montréal</td><td>Français</td><td>73</td></tr>
+          <tr><td>LAP</td><td>La Presse</td><td>Français</td><td>62</td></tr>
+          <tr><td>LED</td><td>Le Devoir</td><td>Français</td><td>103</td></tr>
+          <tr><td>RCI</td><td>Radio-Canada Info</td><td>Français</td><td>94</td></tr>
+          <tr><td>TVA</td><td>TVA Nouvelles</td><td>Français</td><td>59</td></tr>
+          <tr><td>MG</td><td>Montreal Gazette</td><td>Anglais</td><td>117</td></tr>
+          <tr><td>CBC</td><td>CBC News</td><td>Anglais</td><td>93</td></tr>
+          <tr><td>CTV</td><td>CTV News</td><td>Anglais</td><td>85</td></tr>
+          <tr><td>GAM</td><td>Globe &amp; Mail</td><td>Anglais</td><td>146</td></tr>
+          <tr><td>GN</td><td>Global News</td><td>Anglais</td><td>114</td></tr>
+          <tr><td>NP</td><td>National Post</td><td>Anglais</td><td>115</td></tr>
+          <tr><td>TTS</td><td>Toronto Star</td><td>Anglais</td><td>113</td></tr>
+          <tr><td>VS</td><td>Vancouver Sun</td><td>Anglais</td><td>158</td></tr>
         </tbody>
       </table>
-      <p class="metho-table-note">Le temps moyen en Une est calculé sur trois mois glissants et sert à pondérer l'indice de saillance inter-médias (§ 03).</p>
+      <p class="metho-table-note">Le temps moyen en Une est la moyenne des minutes qu'un article passe en Une dans une édition de quatre heures. Il a été estimé une fois, sur les captures du 1er mai au 31 juillet 2026, puis fixé&nbsp;: il n'est pas recalculé en continu. Il sert à rapporter la durée d'un article au rythme habituel de son média (facette Durée, § 03). Cette table est en service depuis le 1er décembre 2026; auparavant, elle moyennait des séjours complets en Une (de 121 à 505 minutes selon le média), et les éditions calculées avant cette date ne sont pas recalculées.</p>
       <p class="metho-table-note">TVA Nouvelles et le Journal de Montréal appartiennent au même groupe de presse (Québecor) et publient parfois la même manchette à l'identique. Pour ne pas compter deux fois une même décision éditoriale, une manchette syndiquée, c'est-à-dire le même titre publié par les deux sources dans le même bloc de quatre heures (l'unité temporelle de l'analyse, § 03), n'est comptée qu'une seule fois dans les mesures de saillance; les manchettes propres à chaque source comptent normalement.</p>
     </div>
 
@@ -584,6 +585,7 @@
     <h3>Extraction des entités nommées</h3>
     <p class="metho-body">Les objets présents dans les manchettes (personnes, enjeux, institutions, lieux) sont identifiés par un grand modèle de langage appliqué au texte des manchettes&nbsp;: <strong>GPT-4o</strong> (OpenAI) de mai 2025 au 1er&nbsp;décembre 2026, puis <strong>Claude Sonnet&nbsp;5</strong> (Anthropic) depuis cette date, avec la même consigne. Si Claude ne répond pas, la manchette est confiée à GPT-4o. C'est cette extraction qui alimente l'indice de saillance publié sur ce site.</p>
     <p class="metho-body">Ce changement a été mesuré avant d'être fait, sur 382 manchettes des 24 et 25 novembre 2026 analysées par les deux modèles&nbsp;: Claude retrouve 66&nbsp;% des objets de GPT-4o, alors que GPT-4o, relancé sur un texte identique, ne retrouve que 71&nbsp;% des siens. Les deux modèles s'accordent presque toujours sur les personnes et les institutions; ils diffèrent surtout dans la formulation des objets plus généraux, et Claude en relève davantage (14,7 par manchette contre 11,6). Depuis la même date, une manchette dont le titre et le texte n'ont pas changé garde les mêmes objets d'une période de quatre heures à la suivante, pendant sept jours.</p>
+    <p class="metho-body">Deux règles évitent qu'un média compte comme un sujet d'actualité parce qu'il se nomme lui-même. Avant l'extraction, le texte est débarrassé des formules que chaque média colle à ses articles&nbsp;: signatures, lignes de crédit, promotions d'infolettres. Après l'extraction, un objet qui nomme le média qui publie l'article est écarté de l'indice des objets&nbsp;: c'est la signature de la source. La règle vaut aussi pour les médias qui partagent leurs textes ou leur salle de nouvelles, comme CBC et Radio-Canada, ou TVA et Le Journal de Montréal. Un média nommé dans l'article d'un autre média reste un objet comme les autres&nbsp;: s'il est cité partout, c'est qu'il a pesé sur l'actualité du jour. <em>(Règles en service depuis le 1er décembre 2026.)</em></p>
     <p class="metho-body">Une seconde chaîne est en développement pour la remplacer, fondée sur des modèles ouverts que nous hébergeons nous-mêmes&nbsp;: <strong>GLiNER</strong> pour la reconnaissance d'entités nommées, et <strong>Gemma&nbsp;3</strong> pour normaliser les entités en français et en anglais (ex.&nbsp;: «&nbsp;Trudeau&nbsp;» et «&nbsp;Justin Trudeau&nbsp;» renvoient au même objet). Elle est évaluée, mais <strong>elle n'est pas en service</strong>&nbsp;: aucune donnée publiée ici n'en provient. <em>(État vérifié le 27 août 2026.)</em></p>
     <p class="metho-body">La performance des modèles est évaluée régulièrement par comparaison à environ 1 500 phrases annotées manuellement.</p>
   </section>
@@ -649,7 +651,8 @@
 
     <h3>Source des données</h3>
     <p class="metho-body">Le système regroupe les articles qui traitent d'un même fait d'actualité, à partir des captures des pages d'accueil des médias et des articles qui y figurent. Chaque regroupement, appelé «&nbsp;événement&nbsp;», reçoit un enjeu principal et un <strong>score de saillance</strong> (son importance médiatique), mesuré à la fois à l'échelle de l'ensemble des médias suivis et spécifiquement pour les médias québécois.</p>
-    <p class="metho-body">Ce regroupement est fait par un <strong>modèle de langue</strong>, <strong>Claude Sonnet 5</strong> (Anthropic) depuis le 30 août 2026, retenu après un banc comparatif de quatre modèles sur trois jours de Unes (23 août 2026) et appliqué rétroactivement à toute la série publiée depuis le 17 mai 2025; GPT-4o, qui l'assurait auparavant, a aussi extrait les objets jusqu'au 1er&nbsp;décembre 2026 (§&nbsp;02); pour ces deux tâches, il ne sert plus que de solution de repli quand Claude ne répond pas. On lui soumet, toutes les quatre heures, les articles passés en Une pendant la période ainsi que la liste des histoires déjà suivies depuis 24 heures. Il répond à deux questions d'un seul tenant&nbsp;: quels articles forment une même histoire, et laquelle poursuit une histoire de la veille. La consigne définit une histoire comme un <strong>dossier d'actualité</strong>&nbsp;: l'annonce et la réaction politique, la gestion d'un événement et ses conséquences, la version française et la version anglaise d'un même fait vont ensemble. Elle précise aussi ce qui ne suffit pas à faire un même dossier (un personnage commun, un thème commun, une région commune), pour éviter que deux affaires distinctes soient présentées comme une seule.</p>
+    <p class="metho-body">Ce regroupement est fait par un <strong>modèle de langue</strong>, <strong>Claude Sonnet 5</strong> (Anthropic) depuis le 30 août 2026, retenu après un banc comparatif de quatre modèles sur trois jours de Unes (23 août 2026) et appliqué rétroactivement à toute la série publiée depuis le 17 mai 2025; GPT-4o, qui l'assurait auparavant, a aussi extrait les objets jusqu'au 1er&nbsp;décembre 2026 (§&nbsp;02); pour ces deux tâches, il ne sert plus que de modèle de relève, dans le cas décrit plus bas. On lui soumet, toutes les quatre heures, les articles passés en Une pendant la période ainsi que la liste des histoires déjà suivies depuis 24 heures. Il répond à deux questions d'un seul tenant&nbsp;: quels articles forment une même histoire, et laquelle poursuit une histoire de la veille. La consigne définit une histoire comme un <strong>dossier d'actualité</strong>&nbsp;: l'annonce et la réaction politique, la gestion d'un événement et ses conséquences, la version française et la version anglaise d'un même fait vont ensemble. Elle précise aussi ce qui ne suffit pas à faire un même dossier (un personnage commun, un thème commun, une région commune), pour éviter que deux affaires distinctes soient présentées comme une seule.</p>
+    <p class="metho-body">Le même modèle rédige le titre et le court texte des manchettes, et leur attribue un enjeu principal. Depuis le 1er décembre 2026, quand il ne répond pas à une demande, qu'il s'agisse d'une panne, d'une limite d'utilisation ou d'un refus de ses filtres de sécurité devant un sujet sensible, cette demande, et elle seule, est confiée à <strong>GPT-4o</strong> (OpenAI). Un titre ou un enjeu produit ainsi est marqué comme tel dans nos données. Les deux modèles ne regroupent pas les articles tout à fait de la même façon&nbsp;: au banc comparatif du 23 août 2026, GPT-4o reconnaissait un peu moins souvent la suite d'une histoire. Une édition regroupée par le modèle de relève se compare donc moins bien aux autres, et elle n'est signalée que dans nos journaux internes. Si aucun des deux modèles ne répond, l'édition paraît quand même&nbsp;: les articles sont alors regroupés par similarité de vocabulaire, l'ancienne méthode décrite ci-dessous.</p>
     <p class="metho-body">Cette méthode a remplacé un regroupement fondé sur la similarité statistique du vocabulaire, qui découpait une même actualité en plusieurs morceaux&nbsp;: chacun paraissait alors moins important qu'il ne l'était, et les médias qui la couvraient se retrouvaient répartis entre ces morceaux. Sur onze semaines d'archives rejouées, le nouveau regroupement reconnaît la suite d'une histoire dans 64&nbsp;% des cas contre 40&nbsp;% auparavant, et le nombre d'histoires portées par au moins trois médias québécois passe de 159 à 218.</p>
     <p class="metho-body">Le système suit aussi chaque histoire au fil de la journée. Sur une fenêtre glissante de 24 heures, il rassemble l'ensemble des médias qui l'ont mise en Une, le dernier article mis en Une par chacun d'eux, et le moment où elle est apparue pour la première fois parmi les Unes saillantes. Il arrive que ce suivi scinde un même événement en deux cycles de vie d'une édition à l'autre. Avant le classement, deux cycles de vie sont donc réunis quand leurs titres sont très proches, ou quand ils partagent au moins trois articles. Les pages en direct, qui suivent souvent plusieurs événements à la fois, ne comptent pas dans ce décompte.</p>
 
