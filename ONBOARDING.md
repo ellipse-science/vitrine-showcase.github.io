@@ -25,8 +25,8 @@ visualisation publique :
    vitrine_datamart (Athena)
        │  scripts/fetch_data.R (whitelist scripts/tables.json)
        ▼
-┌──────────────────────────┐   Next.js statique (GitHub Pages, auto-deploy
-│ vitrine-showcase (ici)   │   ~2 min après merge sur main)
+┌──────────────────────────┐   Next.js statique (Cloudflare Pages : develop →
+│ vitrine-showcase (ici)   │   dev, develop → main par PR → prod)
 └──────────────────────────┘   → le site public et ses 6 modules
 ```
 
@@ -37,16 +37,16 @@ site ; Jules (`julespiral`) = illustrations ; Adrien (`AdriClout`) = modules
 
 ## Les 4 documents à connaître (tous vivants, tous canoniques ici)
 
-1. [Page Méthodologie](https://ellipse.science/vitrine-showcase.github.io/methodologie/)
+1. [Page Méthodologie](https://vitrinedemocratique.com/methodologie/)
    (`public/methodologie/index.html`) — le contrat public : comment chaque
    chiffre est produit.
-2. [Diagramme des pipelines (swimlanes)](https://ellipse.science/vitrine-showcase.github.io/docs/workflow-vitrine-2025-swimlanes.html)
+2. [Diagramme des pipelines (swimlanes)](https://vitrinedemocratique.com/docs/workflow-vitrine-2025-swimlanes.html)
    — qui produit quelle table, avec quelles colonnes.
-3. [Horaire des raffineurs](https://ellipse.science/vitrine-showcase.github.io/docs/horaire-refiners-2026.html)
+3. [Horaire des raffineurs](https://vitrinedemocratique.com/docs/horaire-refiners-2026.html)
    — quand chaque étage tourne.
 4. Le fichier d'agents du repo où tu travailles — règles dures, commandes,
-   pièges : `AGENTS.md` (vitrine, aws-infra) ou `.claude/CLAUDE.md`
-   (aws-refiners).
+   pièges : `AGENTS.md` (les 3 repos et radar-plus), puis
+   `CLAUDE.md` ou `.claude/CLAUDE.md` s'il existe.
 
 ## Les 6 règles de survie (transversales aux 3 repos)
 
@@ -64,7 +64,7 @@ site ; Jules (`julespiral`) = illustrations ; Adrien (`AdriClout`) = modules
 4. **Les horaires sont en heure de Montréal**, pas UTC — partout.
 5. **Ne jamais éditer `public/data/` à la main** (écrasé par
    `scripts/fetch_data.R`) et **aucun chemin de déploiement AWS dans le repo
-   vitrine** (GitHub Pages seulement).
+   vitrine** (Cloudflare Pages seulement).
 6. **Données de référence CAPP, une source par concept** — député·e·s, partis
    (codes/couleurs/attributs), médias, enjeux, promesses : la plupart sont
    produites par un raffineur ou tirées d'Ellipse, pas inventées localement.
@@ -78,7 +78,7 @@ site ; Jules (`julespiral`) = illustrations ; Adrien (`AdriClout`) = modules
 branche → PR (remplir le template, dont « Impact méthodologie ») → review
 Copilot (traiter ET résoudre chaque fil — le ruleset l'exige) → review
 humaine (1 requise ; Étienne review vite) → **merge commit** (pas de squash)
-→ déploiement auto (Pages ~2 min côté vitrine ; workflow Deploy Refiners →
+→ déploiement auto (dev.vitrinedemocratique.com côté vitrine ; workflow Deploy Refiners →
 ECR côté refiners ; CDK côté infra) → côté vitrine, le label `semver:*`
 déclenche le bump de version automatique.
 
@@ -95,7 +95,7 @@ déployé** (sinon la métho décrit du futur).
    `aws-infra`.
 3. **Setup par repo** : vitrine = Node 22 (`.nvmrc`) puis `npm install`,
    `npm run dev` ; aws-refiners = R + `remotes::install_github("ellipse-science/tube")`
-   (ou le devcontainer), test local d'un raffineur via son `test_local.R` ;
+   (pas de Docker : les images sont construites en CI), test local d'un raffineur via son `test_local.R` ;
    aws-infra = `yarn` (build/test/lint en CI).
 4. **Lire** le fichier d'agents du repo où tu vas travailler, puis les 2
    diagrammes vivants.

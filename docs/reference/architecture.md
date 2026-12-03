@@ -71,7 +71,7 @@ The data loaders in `lib/data/*.ts` read from `path.resolve(cwd, 'public', 'data
 
 ## Data pipeline
 
-Data is pulled from AWS Athena every 4 hours by `scripts/fetch_data.R`, run via `.github/workflows/refresh-data.yml` triggered externally by [cron-job.org](https://cron-job.org/). The script reads a whitelist of Athena tables from `scripts/tables.json` and writes JSON to `public/data/`. The Next.js build reads `public/data/` at build time → static HTML/JS (no runtime fetch).
+Data is pulled from AWS Athena every 4 hours by `scripts/fetch_data.R`, run via `.github/workflows/refresh-data.yml`, triggered by its own `schedule:` (and by hand). cron-job.org no longer triggers it since 2026-08-19 (see the header of `refresh-data.yml`). The script reads a whitelist of Athena tables from `scripts/tables.json` and writes JSON to `public/data/`. The Next.js build reads `public/data/` at build time → static HTML/JS (no runtime fetch).
 
 **Currently consumed by the build:**
 - `headline-events.json` → `lib/data/headlineEvents.ts` → `UneDesUnesSection` (une des unes, deux solitudes) + fallback context for treemap tiles

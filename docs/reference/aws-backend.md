@@ -2,42 +2,41 @@
 
 How the data this site renders is produced upstream. **No AWS infrastructure lives in this repo** — this is context for diagnosing data problems and for changes made in the `aws-refiners` / `aws-infra` repos. See [`AGENTS.md`](../../AGENTS.md) for the hard rules.
 
-**Diagrammes vivants du pipeline** (copies canoniques, hébergées par CE repo sous `public/docs/`, éditables par PR → en ligne ~2 min après merge) :
-- [Plan de réforme des horaires 2026](https://ellipse.science/vitrine-showcase.github.io/docs/horaire-refiners-2026.html) — la vision cible (grille 3-7, cascade Mtl) + bandeau « état réel »
-- [Swimlanes du pipeline](https://ellipse.science/vitrine-showcase.github.io/docs/workflow-vitrine-2025-swimlanes.html) — vue d'ensemble des raffineurs
+**Diagrammes vivants du pipeline** (copies canoniques, hébergées par CE repo sous `public/docs/`, éditables par PR → sur dev.vitrinedemocratique.com après fusion dans `develop`, sur vitrinedemocratique.com après promotion vers `main`) :
+- [Plan de réforme des horaires 2026](https://vitrinedemocratique.com/docs/horaire-refiners-2026.html) — la vision cible (grille 3-7, cascade Mtl) + bandeau « état réel »
+- [Swimlanes du pipeline](https://vitrinedemocratique.com/docs/workflow-vitrine-2025-swimlanes.html) — vue d'ensemble des raffineurs
 - Chantier fraîcheur + suivi 24 h de la Une : [aws-refiners#195](https://github.com/ellipse-science/aws-refiners/issues/195)
 
 ## Local clone paths (typical)
 
 | Repo | GitHub | Local clone path (typical) |
 |------|--------|----------------------------|
-| `vitrine-showcase.github.io` | [ellipse-science/vitrine-showcase.github.io](https://github.com/ellipse-science/vitrine-showcase.github.io) | `~/Dropbox/travail/CLESSN/Projets/vitrine-showcase.github.io/` |
+| `vitrine-showcase.github.io` | [ellipse-science/vitrine-showcase.github.io](https://github.com/ellipse-science/vitrine-showcase.github.io) | `~/repo_github/vitrine/vitrine-showcase.github.io/` (never in Dropbox, iCloud or OneDrive) |
 | `aws-refiners` | [ellipse-science/aws-refiners](https://github.com/ellipse-science/aws-refiners) | `~/Documents/aws-refiners/` |
 | `aws-infra` | [ellipse-science/aws-infra](https://github.com/ellipse-science/aws-infra) | `~/Documents/aws-infra/` |
 
 ## Two AWS accounts
 
 - **PROD** (account `767398150629`): raw ingested data → Athena `datamarts` database
-- **DEV** (account `097610011506`): refined / published data → Athena `datamarts` database → S3 → consumed by `scripts/fetch_data.R` in this repo
+- **DEV** (account `097610011506`): test account. Since 2026-11-21 only `AGORA_SOCIAL` runs there (header of `refiners.ts`)
+- **Which datamart the site reads:** PROD since the switch that followed the DEV→PROD migration of September 2026 (`DATAMART_ENV`, see [`environnements.md`](./environnements.md))
 
 ## How a refiner runs
 
 1. R source lives in `aws-refiners/refiners/<refiner-name>/runtime.R`
 2. `aws-infra/lib/data-stacks/refiners/refiners.ts` registers each refiner: ECR image name, EventBridge schedule(s), payload(s)
-3. EventBridge triggers the Lambda on schedule → Lambda writes output rows to Athena DEV `datamarts` tables
+3. EventBridge triggers the Lambda on schedule in each account where the refiner is `active` → the Lambda writes output rows to that account's Athena `datamarts` tables
 4. `scripts/fetch_data.R` (in this repo) reads those Athena tables via the `tube` R package and writes JSON to `public/data/`
 5. Next.js build reads `public/data/` JSON at build time → static HTML/JS
 
-## How to deploy a refiner change (DEV)
+## How to deploy a refiner change
 
-The deployment mechanism is **not** merging to `develop`. Instead:
-
-1. Push your branch in `aws-refiners`
-2. Open (or update) **PR #102 "Keep open (never merge)"** — a permanent PR from `develop` → `develop`
-3. Merging your branch **into `develop`** triggers `pr.yml` → ECR push → EventBridge auto-redeploy
+1. Open a PR to `develop` in `aws-refiners`: `pr.yml` builds the image for validation (no push)
+2. Once approved and merged, `deploy.yml` (on push to `develop`) pushes the image to the **DEV** ECR
+3. To reach production, graduate the commit to `main` through a `release/<name>` branch (see aws-refiners `AGENTS.md`): `deploy.yml` (on push to `main`) pushes the image to the **PROD** ECR
 4. The CDK construct `RedeployServiceOnNewImagePushedToEcr` (in `aws-infra/lib/construct/redeploy-lambda-image-on-push-ecr-stack.ts`) watches ECR pushes and calls `UpdateFunctionCode` automatically
 
-Never merge PR #102. It exists only to keep the `pr.yml` CI pipeline runnable.
+The former « PR #102 Keep open » mechanism is gone: that PR was merged and no workflow depends on it.
 
 ## Schedule times
 
@@ -45,7 +44,9 @@ Never merge PR #102. It exists only to keep the `pr.yml` CI pipeline runnable.
 
 ## Active refiners
 
-All refiners have `active: !isProd(envName)` — they run in DEV, not PROD. The pipeline runs in cascade every ~4h; each stage depends on the previous one finishing.
+Since 2026-11-21, almost every refiner is `active: isProd(envName)` — it runs in PROD only; in DEV only `AGORA_SOCIAL` runs (header of `refiners.ts`). The pipeline runs in cascade every ~4h; each stage depends on the previous one finishing.
+
+⚠️ The schedules below can lag behind the code. Source of truth: the header and entries of `aws-infra/lib/data-stacks/refiners/refiners.ts`, and the [horaire des raffineurs](https://vitrinedemocratique.com/docs/horaire-refiners-2026.html).
 
 **Pipeline infrastructure (no direct Athena output to site):**
 
@@ -60,7 +61,7 @@ All refiners have `active: !isProd(envName)` — they run in DEV, not PROD. The 
 
 **Data refiners (produce Athena tables consumed by the site):**
 
-| ECR name | Athena table(s) (DEV) | Schedule (Mtl local) | Source dir |
+| ECR name | Athena table(s) | Schedule (Mtl local) | Source dir |
 |----------|-----------------------|---------------------|-----------|
 | `radar-issues-score` | `issues_score_day`, `issues_score_week`, `issues_score_month` | Day: 6×/day :31 · Week: daily 19:35 · Month: daily 19:39 | `refiners/radar-issues-score/` |
 | **`radar-event-salience`** | **`headline_events_4h`** — LA source de la Une des Unes + Deux solitudes (clustering en événements, `storyline_id` cross-blocs) | 6×/day :51 | `refiners/radar-event-salience/` |
@@ -109,8 +110,8 @@ AWS_REGION=ca-central-1
 
 Never commit credentials. The same variable names are used as GitHub Actions secrets in `refresh-data.yml`.
 
-`scripts/fetch_data.R` reads the datamart named by `DATAMART_ENV` (`DEV` by
-default, `PROD` after the switch — vitrine#489) and picks the matching key pair.
+`scripts/fetch_data.R` reads the datamart named by `DATAMART_ENV` (`PROD` since
+the switch, `DEV` before it — see [`environnements.md`](./environnements.md)) and picks the matching key pair.
 In `refresh-data.yml` the value comes from the repository variable
 `DATAMART_ENV`; locally, export it before `Rscript scripts/fetch_data.R`. The
 Worker has the same switch in `workers/api/wrangler.toml` — flip both together.
