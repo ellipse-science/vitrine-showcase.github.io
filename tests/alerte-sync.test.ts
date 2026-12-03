@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   deciderAlerte,
   deciderAlerteSync,
+  etatSiNonLivre,
   heureMontreal,
   lireEtatAlerteSync,
   lireEtatsAlertes,
@@ -41,6 +42,39 @@ describe("trierEchecs", () => {
       delaiAthena: ["issues_score_day", "polimetre_plus"],
       autres: [AUTRE],
     });
+  });
+
+  it("reconnaît aussi les délais relancés (#1073) et l'attente d'une requête", () => {
+    // Formes produites par delai.ts (avecRelance) et athena.ts.
+    const relance = "headline_events_4h (Athena GetQueryResults (2 tentatives) : délai dépassé (30000 ms))";
+    const attente = "issues_score_week (Requête Athena 1a2b-3c : délai dépassé (120000 ms))";
+    expect(trierEchecs([relance, attente])).toEqual({
+      delaiAthena: ["headline_events_4h", "issues_score_week"],
+      autres: [],
+    });
+    expect(messageEchecSync([relance], T1)).not.toContain("tentatives");
+  });
+});
+
+describe("etatSiNonLivre", () => {
+  it("annonce refusée par Slack : redevient à annoncer, le compte avance", () => {
+    const avant = { enEchec: true, depuis: T1, passesRatees: 1, annonce: false };
+    const d = deciderAlerteSync(avant, [DELAI_1], T2);
+    expect(d.message).not.toBeNull();
+    const garde = etatSiNonLivre(avant, d.etat);
+    expect(garde).toEqual({ enEchec: true, depuis: T1, passesRatees: 2, annonce: false });
+    // La passe ratée suivante réessaie l'annonce.
+    expect(deciderAlerteSync(garde, [DELAI_1], T2).message).not.toBeNull();
+  });
+
+  it("« rétablie » refusé par Slack : la série reste ouverte et annoncée", () => {
+    const avant = { enEchec: true, depuis: T1, passesRatees: 3, annonce: true };
+    const d = deciderAlerteSync(avant, [], T2);
+    expect(d.message).toContain("rétablie");
+    const garde = etatSiNonLivre(avant, d.etat);
+    expect(garde).toEqual(avant);
+    // La passe réussie suivante réessaie le « rétablie ».
+    expect(deciderAlerteSync(garde, [], T2).message).toContain("rétablie");
   });
 });
 

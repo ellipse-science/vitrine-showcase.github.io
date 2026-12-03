@@ -70,7 +70,10 @@ export function trierEchecs(echecs: string[]): { delaiAthena: string[]; autres: 
   const delaiAthena: string[] = []
   const autres: string[] = []
   for (const e of echecs) {
-    const m = /^(\S+) \(Athena \w+ : délai dépassé/.exec(e)
+    // Trois formes réelles : « Athena GetQueryResults : … » (avant #1073),
+    // « Athena GetQueryResults (2 tentatives) : … » (relance de #1073, delai.ts)
+    // et « Requête Athena <id> : … » (attente de la requête, athena.ts).
+    const m = /^(\S+) \((?:Athena \w+(?: \(\d+ tentatives\))?|Requête Athena \S+) : délai dépassé/.exec(e)
     if (m) delaiAthena.push(m[1])
     else autres.push(e)
   }
@@ -158,6 +161,20 @@ export function deciderAlerte(
   }
   // Panne rattrapée avant le seuil, ou rien à dire : silence.
   return { message: null, etat: { enEchec: false } }
+}
+
+/**
+ * État à garder quand Slack n'a PAS accepté le message (429, 503, réseau) :
+ * la transition n'est pas validée, pour que la passe suivante réessaie, mais le
+ * compte des passes avance. Une annonce perdue redevient « pas encore annoncée » ;
+ * un « rétabli » perdu laisse la série ouverte et annoncée.
+ */
+export function etatSiNonLivre(
+  avant: EtatAlerteSync | null | undefined,
+  apres: EtatAlerteSync,
+): EtatAlerteSync {
+  if (apres.enEchec) return { ...apres, annonce: false }
+  return avant ?? apres
 }
 
 /** Compatibilité : l'alerte de la synchro seule. */

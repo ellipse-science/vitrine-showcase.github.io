@@ -41,6 +41,7 @@ import { notifySlack, runAthenaSync, triggerDeployHooks, type SyncAthenaEnv } fr
 import {
   CLE_ETAT_ALERTE_SYNC,
   deciderAlerte,
+  etatSiNonLivre,
   lireEtatsAlertes,
   type CleAlerte,
   type EtatsAlertes,
@@ -223,9 +224,12 @@ export default {
             }
           }
           const signaler = async (cle: CleAlerte, details: string[]): Promise<void> => {
-            const d = deciderAlerte(cle, memoire[cle], details, new Date().toISOString())
-            memoire[cle] = d.etat
-            if (d.message) await notifySlack(env, d.message)
+            const avant = memoire[cle]
+            const d = deciderAlerte(cle, avant, details, new Date().toISOString())
+            // La transition n'est validée que si Slack a accepté le message :
+            // sinon une annonce perdue laisserait les passes suivantes muettes.
+            const livre = d.message ? await notifySlack(env, d.message) : true
+            memoire[cle] = livre ? d.etat : etatSiNonLivre(avant, d.etat)
           }
           const ecrireMemoire = async (): Promise<void> => {
             if (!env.ART_BUCKET) return
@@ -333,7 +337,12 @@ export default {
               // dérive s'installe et l'économie fond table par table sans
               // que quiconque s'en aperçoive.
               // Logique Sonar : annoncé une fois, puis au retour dans la copie.
-              await signaler('hors-copie', snapshotSkipped)
+              // Une liste vide ne prouve le retour qu'après une passe COMPLÈTE :
+              // une table hors copie qui échoue maintenant dans Athena sort de
+              // `snapshotSkipped` pour entrer dans `failed`, sans être revenue.
+              if (snapshotSkipped.length > 0 || failed.length === 0) {
+                await signaler('hors-copie', snapshotSkipped)
+              }
             } catch (err) {
               const message = err instanceof Error ? err.message : String(err)
               await notifySlack(env, `sync-athena : manifeste d'instantané en échec : ${message}`)
