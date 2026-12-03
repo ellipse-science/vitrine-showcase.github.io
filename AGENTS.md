@@ -148,7 +148,7 @@ En cas d'hésitation entre deux niveaux, prends le plus bas.
     2. Le reste de la semaine : silence. Pas de message quotidien, pas de rappel d'une panne déjà annoncée.
     3. Un **résumé par semaine** part toujours, avec ou sans problème (digest du mardi 8 h). C'est aussi la preuve de vie du Sonar.
 
-    **Test avant d'ajouter ou de modifier une alerte** : garde-t-elle la mémoire de ce qu'elle a déjà dit (issue ouverte, cache, état dans R2)? Sinon elle repartira à chaque passe : ce qui dure va dans le résumé hebdomadaire. Une alerte dit quoi, depuis quand et quoi faire, en mots. **Aucun check CI ne vérifie cette règle.** Dérogation connue au 2026-11-29 : l'alerte « sync-athena : échec(s) » de `workers/api` repart à chaque passe ratée.
+    **Test avant d'ajouter ou de modifier une alerte** : garde-t-elle la mémoire de ce qu'elle a déjà dit (issue ouverte, cache, état dans R2)? Sinon elle repartira à chaque passe : ce qui dure va dans le résumé hebdomadaire. Une alerte dit quoi, depuis quand et quoi faire, en mots. **Aucun check CI ne vérifie cette règle.** Exemple : les alertes de `workers/api` gardent leur mémoire dans R2 (`sonar/sync-athena-etat.json`, #1069).
 
 ## Module naming + signalement labels (triage)
 
