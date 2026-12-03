@@ -20,6 +20,10 @@
 
 /** Un appel HTTP à Athena (start, état, une page de résultats). */
 export const ATHENA_APPEL_MS = 30_000
+/** Tentatives par appel Athena : un délai dépassé est relancé une fois. Les
+ *  mêmes pages répondent en moins d'une seconde hors du Worker (mesure du
+ *  2026-11-30) : un appel lent isolé ne doit plus faire échouer sa table. */
+export const ATHENA_TENTATIVES = 2
 /** Pages de 1 000 lignes : au-delà, une pagination qui ne finit pas. */
 export const ATHENA_PAGES_MAX = 500
 /** Connexion Postgres (Neon, WebSocket). */
@@ -51,6 +55,31 @@ export function avecDelai<T>(promesse: Promise<T>, ms: number, quoi: string): Pr
   return Promise.race([promesse, expiration]).finally(() => {
     if (minuteur !== undefined) clearTimeout(minuteur)
   })
+}
+
+/** Comme avecDelai, mais relance l'appel après un délai dépassé, jusqu'à
+ *  `tentatives` fois. Chaque tentative reçoit son propre signal, abandonné
+ *  quand elle expire : la requête lente libère sa connexion au lieu de courir
+ *  en parallèle de la suivante. Toute autre erreur remonte sans relance.
+ *  À réserver aux appels idempotents (Athena : même jeton, même NextToken). */
+export async function avecRelance<T>(
+  appel: (signal: AbortSignal) => Promise<T>,
+  ms: number,
+  quoi: string,
+  tentatives: number,
+): Promise<T> {
+  for (let i = 1; ; i++) {
+    const controleur = new AbortController()
+    try {
+      return await avecDelai(appel(controleur.signal), ms, quoi)
+    } catch (err) {
+      if (!(err instanceof DelaiDepasse)) throw err
+      controleur.abort()
+      if (i >= tentatives) {
+        throw new DelaiDepasse(tentatives > 1 ? `${quoi} (${tentatives} tentatives)` : quoi, ms)
+      }
+    }
+  }
 }
 
 /** Temps restant avant l'échéance, jamais négatif. */

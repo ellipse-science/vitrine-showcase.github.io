@@ -30,6 +30,7 @@ import type { SnapshotTableEntry } from './snapshot-logic'
 import { TABLES, type TableSpec } from './tables'
 import {
   HEADLINE_KEEP_DAYS,
+  athenaWhere,
   isoDaysAgo,
   keepHeadlineRow,
   normalizeValue,
@@ -97,14 +98,12 @@ async function fetchTableRows(
   spec: TableSpec,
 ): Promise<(string | null)[][]> {
   const colList = spec.cols.map(quoteIdent).join(', ')
-  // La fenêtre headline est poussée DANS Athena : rapatrier la table entière
-  // (4669 lignes aux blobs d'articles) dépassait les ressources du Worker
-  // (erreur 1102 constatée) ; filtrée à la source, il reste ~770 lignes.
-  // Le filtre JS en aval reste comme ceinture et bretelles.
-  const where =
-    spec.filter === 'headline_events_window'
-      ? ` WHERE ${quoteIdent('date_utc')} >= date_add('day', -${HEADLINE_KEEP_DAYS}, current_date)`
-      : ''
+  // Les fenêtres sont poussées DANS Athena (cf. athenaWhere) : rapatrier la
+  // table headline entière (4669 lignes aux blobs d'articles) dépassait les
+  // ressources du Worker (erreur 1102 constatée) ; filtrée à la source, il
+  // reste ~770 lignes. Même raison pour polimetre_plus. Les filtres JS en aval
+  // restent comme ceinture et bretelles.
+  const where = athenaWhere(spec)
   const id = await athena.start(
     `SELECT ${colList} FROM ${quoteIdent(spec.athena)}${where}`,
   )

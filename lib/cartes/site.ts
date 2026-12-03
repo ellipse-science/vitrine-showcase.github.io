@@ -13,9 +13,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { buildEnjeuStack, type DeputyRow, type LegislatureEnAttente, type PeriodKey, type PeriodView } from "@/lib/data/assemblee";
 import { rangeesEnAttente } from "@/lib/data/assembleeAttente";
-import { chargerSources, etiquettesPeriodes, fusionnerLignesParParti, retirerExpressions, type DonneesAssemblee } from "./donnees";
+import { chargerSources, etiquettesPeriodes, type Sources, fusionnerLignesParParti, retirerExpressions, type DonneesAssemblee } from "./donnees";
 import { cleDistrict, slugCirco } from "./fonctions";
-import { PROFIL_44E, type ProfilLegislature } from "./legislatures";
+import { PROFIL_43E, PROFIL_44E, type ProfilLegislature } from "./legislatures";
 import { construireJeu } from "./jeu";
 import { PERIODES, type Carte, type Etiquette, type Mandats, type Serie } from "./types";
 
@@ -64,19 +64,30 @@ const PERIODES_SITE: PeriodKey[] = ["legislature", "session", "last_pdq"];
  *  chaque appel : il modifie `data`, que les casiers affichent. */
 const parDonnees = new Map<string, Promise<CartesSite>>();
 
-export async function preparerCartesSite(data: DonneesAssemblee, dossier?: string): Promise<CartesSite> {
-  const empreinte = createHash("sha1").update(JSON.stringify([dossier, data])).digest("hex");
+export async function preparerCartesSite(
+  data: DonneesAssemblee,
+  dossier?: string,
+  /** La législature des cartes : la 43e par défaut (archive et données d'avant
+   *  l'élection), la 44e dès que ses débats sont publiés (revue d'Adrien sur
+   *  vitrine#1054). */
+  profil: ProfilLegislature = PROFIL_43E,
+): Promise<CartesSite> {
+  const empreinte = createHash("sha1").update(JSON.stringify([dossier, profil.numero, data])).digest("hex");
   await retirerExpressions(data);
   let cartes = parDonnees.get(empreinte);
   if (!cartes) {
-    cartes = construireCartesSite(data, dossier);
+    cartes = construireCartesSite(data, dossier, profil);
     parDonnees.set(empreinte, cartes);
   }
   return cartes;
 }
 
-async function construireCartesSite(data: DonneesAssemblee, dossier?: string): Promise<CartesSite> {
-  const sources = await chargerSources(dossier);
+async function construireCartesSite(data: DonneesAssemblee, dossier: string | undefined, profil: ProfilLegislature): Promise<CartesSite> {
+  const chargees = await chargerSources(dossier, profil);
+  // Hors de la 43e, le mandat vient d'abord des fiches tirées de la dimension,
+  // comme pour les cartes en attente : la carte ne change pas de mandat le
+  // jour de la première séance. Les affiliations d'Agora complètent.
+  const sources = profil === PROFIL_43E ? chargees : { ...chargees, mandats: completerMandats(mandatsDesFonctions(chargees.fonctions, profil), chargees.mandats) };
   // La série se construit sur une COPIE où les lignes d'une même personne
   // sont réunies, exactement comme dans le générateur : numéros, raretés et
   // fiches sont alors ceux du carton. Les casiers, eux, gardent `data`.
@@ -109,7 +120,7 @@ async function construireCartesSite(data: DonneesAssemblee, dossier?: string): P
   const parPeriode: CartesSite["parPeriode"] = {};
   for (const periode of PERIODES_SITE) {
     if (!reunies.periods[periode]) continue;
-    const { cartes, serie } = construireJeu(reunies, periode, sources);
+    const { cartes, serie } = construireJeu(reunies, periode, sources, { profil });
     parPeriode[periode] = {
       serie,
       cartes: cartes.map(({ deputy, ...reste }) => ({ ...reste, elu: slugCirco(deputy) })),
@@ -117,7 +128,33 @@ async function construireCartesSite(data: DonneesAssemblee, dossier?: string): P
   }
   const signatures = (await fs.readdir(path.resolve(process.cwd(), "public/images/cartes")).catch(() => [] as string[]))
     .map((f) => f.match(/^signature-(.+)\.png$/)?.[1]).filter((x): x is string => !!x);
-  return { parPeriode, libelles: await etiquettesPeriodes(dossier), signatures, personnes, maxAbs };
+  return { parPeriode, libelles: await etiquettesPeriodes(dossier, profil.annees), signatures, personnes, maxAbs };
+}
+
+/** Le mandat de chaque élu·e d'après ses fiches de fonctions : l'élection
+ *  générale du profil, ou une partielle si la fiche commence plus tard. */
+function mandatsDesFonctions(fonctions: Sources["fonctions"], profil: ProfilLegislature): Mandats {
+  const mandats: Mandats = { parNomEtDistrict: new Map(), parDistrict: new Map(), parNom: new Map() };
+  for (const f of fonctions) {
+    if (!f.debut_mandat) continue;
+    const m = { debut: f.debut_mandat, motif: f.debut_mandat === profil.axe.debut ? "election" : "byelection" };
+    mandats.parNom.set(cleDistrict(f.nom), m);
+    if (f.circonscription) {
+      mandats.parDistrict.set(cleDistrict(f.circonscription), m);
+      mandats.parNomEtDistrict.set(`${cleDistrict(f.nom)}@${cleDistrict(f.circonscription)}`, m);
+    }
+  }
+  return mandats;
+}
+
+/** `principal` l'emporte ; `appoint` ne remplit que les clés absentes. */
+function completerMandats(principal: Mandats, appoint: Mandats): Mandats {
+  const fusion = <K, V>(a: Map<K, V>, b: Map<K, V>) => new Map([...b, ...a]);
+  return {
+    parNomEtDistrict: fusion(principal.parNomEtDistrict, appoint.parNomEtDistrict),
+    parDistrict: fusion(principal.parDistrict, appoint.parDistrict),
+    parNom: fusion(principal.parNom, appoint.parNom),
+  };
 }
 
 /** LES CARTES D'UNE LÉGISLATURE EN ATTENTE DE SA PREMIÈRE SÉANCE (Jules,
@@ -131,16 +168,7 @@ export async function preparerCartesAttente(vue: LegislatureEnAttente, profil: P
   const v = (period: PeriodKey): PeriodView => ({ period, tabLabel: "", subtitle: "", lastUpdated: "", rows });
   const data = { periods: { legislature: v("legislature"), session: v("session"), last_pdq: v("last_pdq") } } as DonneesAssemblee;
   const sources = await chargerSources(undefined, profil);
-  const mandats: Mandats = { parNomEtDistrict: new Map(), parDistrict: new Map(), parNom: new Map() };
-  for (const f of sources.fonctions) {
-    if (!f.debut_mandat) continue;
-    const m = { debut: f.debut_mandat, motif: f.debut_mandat === profil.axe.debut ? "election" : "byelection" };
-    mandats.parNom.set(cleDistrict(f.nom), m);
-    if (f.circonscription) {
-      mandats.parDistrict.set(cleDistrict(f.circonscription), m);
-      mandats.parNomEtDistrict.set(`${cleDistrict(f.nom)}@${cleDistrict(f.circonscription)}`, m);
-    }
-  }
+  const mandats = mandatsDesFonctions(sources.fonctions, profil);
   const { cartes, serie } = construireJeu(data, "legislature", { ...sources, mandats }, { profil });
   return {
     parPeriode: { legislature: { serie, cartes: cartes.map(({ deputy, ...reste }) => ({ ...reste, elu: slugCirco(deputy) })) } },

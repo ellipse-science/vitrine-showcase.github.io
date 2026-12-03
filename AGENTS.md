@@ -143,6 +143,13 @@ En cas d'hésitation entre deux niveaux, prends le plus bas.
     [`docs/reference/donnees-de-reference.md`](./docs/reference/donnees-de-reference.md)
     (copie canonique — les repos `aws-refiners`/`aws-infra` y pointent).
 
+12. **Logique Sonar — la même pour tous les Sonars** (décision d'Adrien, 2026-11-29; même règle dans `aws-refiners`, `AGENTS.md` règle 7). Elle vaut pour toute alerte Slack de ce dépôt (`refresh-data.yml`, `garde-fraicheur.yml`, `workers/api`, `digest-hebdo-sonar.yml`) et pour les trois chaînes `#77_*_sonar` :
+    1. Un problème **nouveau** est annoncé tout de suite, une seule fois, puis une fois quand il est réglé.
+    2. Le reste de la semaine : silence. Pas de message quotidien, pas de rappel d'une panne déjà annoncée.
+    3. Un **résumé par semaine** part toujours, avec ou sans problème (digest du mardi 8 h). C'est aussi la preuve de vie du Sonar.
+
+    **Test avant d'ajouter ou de modifier une alerte** : garde-t-elle la mémoire de ce qu'elle a déjà dit (issue ouverte, cache, état dans R2)? Sinon elle repartira à chaque passe : ce qui dure va dans le résumé hebdomadaire. Une alerte dit quoi, depuis quand et quoi faire, en mots. **Aucun check CI ne vérifie cette règle.** Dérogation connue au 2026-11-29 : l'alerte « sync-athena : échec(s) » de `workers/api` repart à chaque passe ratée.
+
 ## Module naming + signalement labels (triage)
 
 Treat these as **distinct modules**. A right-click report inside a block must be tagged to that module and receive its GitHub label:

@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // cassait sur toutes les PR, et les déploiements avec.
 import {
   HEADLINE_KEEP_DAYS,
+  POLIMETRE_KEEP_DAYS,
+  athenaWhere,
   isoDaysAgo,
   keepHeadlineRow,
   normalizeValue,
@@ -69,6 +71,31 @@ describe("sync-athena — transformations pures", () => {
     const w = TABLES.find((t) => t.name === "polimetre_plus");
     expect(r.freeze_at).toBe("2026-10-05");
     expect(w?.freeze_at).toBe(r.freeze_at);
+  });
+
+  it("WHERE poussé dans Athena : headline sur l'horloge, polimetre gelé et ancré sur la donnée", () => {
+    const headline = TABLES.find((t) => t.name === "headline_events_4h")!;
+    expect(athenaWhere(headline)).toBe(
+      ` WHERE "date_utc" >= date_add('day', -${HEADLINE_KEEP_DAYS}, current_date)`,
+    );
+    const polimetre = TABLES.find((t) => t.name === "polimetre_plus")!;
+    expect(athenaWhere(polimetre)).toBe(
+      ` WHERE "week_end_date" <= DATE '2026-10-05'` +
+        ` AND "week_end_date" >= date_add('day', -${POLIMETRE_KEEP_DAYS},` +
+        ` (SELECT max("week_end_date") FROM "vitrine_datamart-polimetre_plus"` +
+        ` WHERE "week_end_date" <= DATE '2026-10-05'))`,
+    );
+    // Sans gel, la fenêtre polimetre s'ancre sur le dernier instantané publié.
+    expect(athenaWhere({ athena: "t", filter: "polimetre_plus_recent" })).toBe(
+      ` WHERE "week_end_date" >= date_add('day', -${POLIMETRE_KEEP_DAYS}, (SELECT max("week_end_date") FROM "t"))`,
+    );
+  });
+
+  it("WHERE poussé dans Athena : aucune clause pour les tables sans filtre, gel malformé refusé", () => {
+    for (const t of TABLES.filter((t) => !t.filter && !t.freeze_at)) expect(athenaWhere(t)).toBe("");
+    expect(() => athenaWhere({ athena: "t", filter: null, freeze_at: "2026-10-05'; DROP" })).toThrow(
+      "freeze_at invalide",
+    );
   });
 
   // Le compte est assené volontairement : c'est lui qui a révélé l'oubli de
