@@ -245,8 +245,12 @@ export async function handleArt(
     for (let i = 0; i < aLire.length; i += 6) {
       await Promise.all(
         aLire.slice(i, i + 6).map(async (ill) => {
-          const obj = await env.ART_BUCKET!.get(`${OBJECT_PREFIX}une/${ill.cle}.json`)
-          if (obj) metas.set(ill.cle, lireMetaUne(await obj.json().catch(() => null)))
+          try {
+            const obj = await env.ART_BUCKET!.get(`${OBJECT_PREFIX}une/${ill.cle}.json`)
+            if (obj) metas.set(ill.cle, lireMetaUne(await obj.json().catch(() => null)))
+          } catch {
+            // L'entrée reste, sans titre : l'inventaire vaut mieux qu'une erreur.
+          }
         }),
       )
     }
