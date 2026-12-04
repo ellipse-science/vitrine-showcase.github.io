@@ -44,6 +44,9 @@ site ; Jules (`julespiral`) = illustrations ; Adrien (`AdriClout`) = modules
    — qui produit quelle table, avec quelles colonnes.
 3. [Horaire des raffineurs](https://vitrinedemocratique.com/docs/horaire-refiners-2026.html)
    — quand chaque étage tourne.
+   Et, pour lire les alertes : [Les règles du Sonar](https://ellipse.science/vitrine-showcase.github.io/docs/regles-sonar.html)
+   (`public/docs/regles-sonar.html`) — ce qu'est un Sonar, les trois chaînes
+   `#77_*_sonar`, et la logique commune à toutes les alertes.
 4. Le fichier d'agents du repo où tu travailles — règles dures, commandes,
    pièges : `AGENTS.md` (les 3 repos et radar-plus), puis
    `CLAUDE.md` ou `.claude/CLAUDE.md` s'il existe.
