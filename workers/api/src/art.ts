@@ -35,14 +35,20 @@ import {
   POCHETTES_HORIZON_JOURS,
   POCHETTES_REGISTRE,
   REFERENCES_INDEX,
+  UNE_INDEX,
   borneIndex,
   borneJoursPosterieurs,
+  fenetreUne,
   heroKey,
+  inventaireUne,
+  lireMetaUne,
   parsePochette,
   premierePochettePosterieure,
   parseReference,
   parseUne,
   publishDecision,
+  type MetaUne,
+  type ObjetListe,
 } from './art-logic'
 import { notifySlack, triggerDeployHooks, type SyncAthenaEnv } from './sync-athena'
 
@@ -196,6 +202,66 @@ export async function handleArt(
       cursor = page.truncated ? page.cursor : undefined
     } while (cursor)
     return json({ references: references.sort() })
+  }
+
+  // GET /v1/art/une/index.json — les illustrations gardées par histoire.
+  //
+  // `?du=AAAA-MM-JJ&au=AAAA-MM-JJ` (jours de Montréal, défaut : 30 derniers
+  // jours) choisit les illustrations décrites ; `fonds` compte TOUT `une/`,
+  // quelle que soit la fenêtre. `?titres=N` borne les lectures de JSON (titre,
+  // heure de génération) ; `titres=0` rend l'inventaire sans aucune lecture.
+  // Calculé en listant le bucket, comme `partis/index.json` : jamais un
+  // manifeste tenu à côté, qui finirait par décrire des images disparues.
+  if (file === UNE_INDEX) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return json({ error: 'Méthodes admises : GET, HEAD.' }, 405)
+    }
+    const auth = await authenticate(sql, request, null)
+    if (!auth.ok) return json({ error: auth.error }, auth.status)
+
+    const fenetre = fenetreUne(new URL(request.url).searchParams, new Date())
+    if ('erreur' in fenetre) return json({ error: fenetre.erreur }, 400)
+
+    // Pas de `startAfter` possible ici, contrairement aux pochettes : une clé
+    // `story-…` ne porte pas sa date. On liste donc tout `une/` (une page R2
+    // par millier d'objets, soit quatre objets par illustration).
+    const objets: ObjetListe[] = []
+    let cursor: string | undefined
+    do {
+      const page = await env.ART_BUCKET.list({ prefix: OBJECT_PREFIX + 'une/', cursor })
+      for (const obj of page.objects) {
+        objets.push({ key: obj.key.slice(OBJECT_PREFIX.length), size: obj.size, uploaded: obj.uploaded })
+      }
+      cursor = page.truncated ? page.cursor : undefined
+    } while (cursor)
+
+    const { illustrations, fonds } = inventaireUne(objets)
+    const choisies = illustrations.filter((i) => i.jour >= fenetre.du && i.jour <= fenetre.au)
+
+    // Les titres, six lectures à la fois au plus (plafond de connexions
+    // simultanées d'un Worker). Une lecture ratée laisse le titre vide.
+    const aLire = choisies.filter((i) => i.complete).slice(0, fenetre.titres)
+    const metas = new Map<string, MetaUne>()
+    for (let i = 0; i < aLire.length; i += 6) {
+      await Promise.all(
+        aLire.slice(i, i + 6).map(async (ill) => {
+          try {
+            const obj = await env.ART_BUCKET!.get(`${OBJECT_PREFIX}une/${ill.cle}.json`)
+            if (obj) metas.set(ill.cle, lireMetaUne(await obj.json().catch(() => null)))
+          } catch {
+            // L'entrée reste, sans titre : l'inventaire vaut mieux qu'une erreur.
+          }
+        }),
+      )
+    }
+
+    return json({
+      du: fenetre.du,
+      au: fenetre.au,
+      fonds,
+      illustrations: choisies.map((ill) => ({ ...ill, ...(metas.get(ill.cle) ?? {}) })),
+      titres_omis: choisies.filter((i) => i.complete).length - aLire.length,
+    })
   }
 
   // Les pochettes des partis : chemin validé par expression régulière fermée,

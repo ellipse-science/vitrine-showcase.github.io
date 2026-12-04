@@ -1,0 +1,108 @@
+name: Inventaire des illustrations
+
+# Les illustrations de la Une gardées dans R2 (`une/<clé>.*`, une par histoire,
+# depuis le 4 sept. 2026) : combien, combien ça pèse, et lesquelles pour une
+# fenêtre de dates. Lit GET /v1/art/une/index.json avec la clé du build : on
+# n'a besoin ni de Cloudflare ni d'une clé sur son poste.
+#
+# Avec « cle », rapatrie aussi l'image de cette histoire (PNG + JSON) en
+# artefact du run, gardé un jour. Dépôt public : les journaux ne montrent que
+# des titres de Une déjà publiés, jamais une image.
+
+on:
+  workflow_dispatch:
+    inputs:
+      du:
+        description: "Premier jour (AAAA-MM-JJ, heure de Montréal). Vide = il y a 30 jours."
+        required: false
+        default: ""
+      au:
+        description: "Dernier jour (AAAA-MM-JJ). Vide = aujourd'hui."
+        required: false
+        default: ""
+      cle:
+        description: "Clé d'une histoire (story-… ou …-evt-…) pour rapatrier son image. Facultatif."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  inventaire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API: https://api.vitrinedemocratique.com/v1/art
+      # Le WAF de la zone refuse les agents anonymes (vitrine#705).
+      UA: vitrine-inventaire-illustrations/1.0
+      VITRINE_API_KEY: ${{ secrets.VITRINE_API_KEY }}
+      DU: ${{ inputs.du }}
+      AU: ${{ inputs.au }}
+      CLE: ${{ inputs.cle }}
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Lire l'inventaire
+        run: |
+          set -euo pipefail
+          for v in "$DU" "$AU"; do
+            if [ -n "$v" ] && ! printf '%s' "$v" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+              echo "::error::date invalide : « $v » (attendu AAAA-MM-JJ)"; exit 1
+            fi
+          done
+          q="titres=200"
+          [ -n "$DU" ] && q="$q&du=$DU"
+          [ -n "$AU" ] && q="$q&au=$AU"
+          curl -sS -f -A "$UA" -H "authorization: Bearer $VITRINE_API_KEY" -H "cache-control: no-cache" \
+            "$API/une/index.json?$q" -o index.json
+
+      - name: Résumer
+        run: |
+          node <<'JS' | tee -a "$GITHUB_STEP_SUMMARY"
+          const r = require("./index.json");
+          const f = r.fonds;
+          const mo = (o) => (o / 1e6).toLocaleString("fr-CA", { maximumFractionDigits: 1 });
+          const go = f.octets / 1e9;
+          // Tarif R2 Standard : 0,015 $ US par Go-mois, 10 Go-mois gratuits par
+          // mois (developers.cloudflare.com/r2/pricing, page datée du 30 oct. 2026).
+          const parAn = (g) => (Math.max(0, g - 10) * 0.015 * 12).toFixed(2);
+          const heure = (iso) => new Intl.DateTimeFormat("fr-CA", { timeZone: "America/Toronto", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+          const out = [];
+          out.push("### Fonds des illustrations de la Une (R2, `une/`)", "");
+          out.push(`- **${f.illustrations} illustrations**, du ${f.premier_jour ?? "?"} au ${f.dernier_jour ?? "?"} (${f.objets} fichiers)`);
+          out.push(`- **${mo(f.octets)} Mo** au total : ` + Object.entries(f.par_format).map(([k, v]) => `${k} ${mo(v)} Mo`).join(", "));
+          out.push(`- Stockage seul, sans palier gratuit : ${(go * 0.015 * 12).toFixed(2)} $ US par an ; au-delà des 10 Go gratuits du compte : ${parAn(go)} $ US par an`);
+          out.push("", `### Illustrations du ${r.du} au ${r.au} (${r.illustrations.length})`, "");
+          out.push("| Jour | Heure | Titre | Clé | Ko |", "|---|---|---|---|---|");
+          for (const i of r.illustrations) {
+            const titre = i.retiree ? "*(retirée)*" : !i.complete ? "*(dépôt incomplet)*" : (i.titre ?? "").replace(/\|/g, "\\|");
+            out.push(`| ${i.jour} | ${heure(i.depose_le)} | ${titre} | \`${i.cle}\` | ${Math.round(i.octets / 1000)} |`);
+          }
+          if (r.titres_omis > 0) out.push("", `${r.titres_omis} titres non lus : resserrer la fenêtre.`);
+          console.log(out.join("\n"));
+          JS
+
+      - name: Rapatrier l'image demandée
+        if: ${{ inputs.cle != '' }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$CLE" | grep -Eq '^(story|[0-9]{8}T[0-9]{6}Z-evt)-[a-z0-9]+(-[a-z0-9]+)*$'; then
+            echo "::error::clé d'histoire invalide : « $CLE »"; exit 1
+          fi
+          mkdir -p illustration
+          for ext in json png; do
+            curl -sS -f -A "$UA" -H "authorization: Bearer $VITRINE_API_KEY" -H "cache-control: no-cache" \
+              "$API/une/$CLE.$ext" -o "illustration/$CLE.$ext"
+          done
+          ls -l illustration
+
+      - name: Joindre l'image au run
+        if: ${{ inputs.cle != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: illustration-${{ inputs.cle }}
+          path: illustration/
+          retention-days: 1

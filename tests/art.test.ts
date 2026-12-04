@@ -5,10 +5,16 @@ import {
   MAX_UPLOAD_BYTES,
   PARTY_SLUGS,
   REFERENCES_INDEX,
+  UNE_INDEX_TITRES_DEFAUT,
+  UNE_INDEX_TITRES_MAX,
   UNE_KEY_MAX_LENGTH,
   borneIndex,
   borneJoursPosterieurs,
+  fenetreUne,
   heroKey,
+  inventaireUne,
+  jourMontreal,
+  lireMetaUne,
   parsePochette,
   premierePochettePosterieure,
   parseReference,
@@ -259,5 +265,107 @@ describe("premierePochettePosterieure", () => {
 
   it("liste vide : rien ne s'oppose au téléversement", () => {
     expect(premierePochettePosterieure([], jour)).toBeNull();
+  });
+});
+
+/* ───────────────────────────────────────────────────────────────────────────
+   L'INVENTAIRE DES ILLUSTRATIONS GARDÉES (`une/index.json`).
+   ─────────────────────────────────────────────────────────────────────────── */
+describe("jourMontreal", () => {
+  it("rend le jour de Montréal, pas celui d'UTC", () => {
+    // 3 h 30 UTC le 5 déc. = 22 h 30 le 4 déc. à Montréal (UTC-5).
+    expect(jourMontreal(new Date("2026-12-05T03:30:00Z"))).toBe("2026-12-04");
+    // En été, UTC-4 : 3 h 59 UTC = 23 h 59 la veille.
+    expect(jourMontreal(new Date("2026-09-05T03:59:00Z"))).toBe("2026-09-04");
+    expect(jourMontreal(new Date("2026-09-05T04:00:00Z"))).toBe("2026-09-05");
+  });
+});
+
+describe("inventaireUne", () => {
+  const A = "story-voting-information-mailings-01a5194c";
+  const B = "20260903T150000Z-evt-frechette-holds-firm-french-only-3eb9c369";
+  const t = (iso: string) => new Date(iso);
+  const objets = [
+    { key: `une/${A}.png`, size: 1_500_000, uploaded: t("2026-10-12T16:01:00Z") },
+    { key: `une/${A}.webp`, size: 200_000, uploaded: t("2026-10-12T16:01:05Z") },
+    { key: `une/${A}.avif`, size: 100_000, uploaded: t("2026-10-12T16:01:06Z") },
+    { key: `une/${A}.json`, size: 500, uploaded: t("2026-10-12T16:01:07Z") },
+    // B : dépôt interrompu, le JSON manque.
+    { key: `une/${B}.png`, size: 1_400_000, uploaded: t("2026-09-04T12:00:00Z") },
+    // Rien de ceci n'est une illustration.
+    { key: "une/index.json", size: 10, uploaded: t("2026-12-01T00:00:00Z") },
+    { key: "une/../latest.png", size: 10, uploaded: t("2026-12-01T00:00:00Z") },
+  ];
+
+  it("regroupe par histoire, date par le JSON, la plus récente d'abord", () => {
+    const { illustrations } = inventaireUne(objets);
+    expect(illustrations.map((i) => i.cle)).toEqual([A, B]);
+    expect(illustrations[0]).toEqual({
+      cle: A,
+      jour: "2026-10-12",
+      depose_le: "2026-10-12T16:01:07.000Z",
+      formats: { png: 1_500_000, webp: 200_000, avif: 100_000, json: 500 },
+      octets: 1_800_500,
+      complete: true,
+    });
+    expect(illustrations[1]).toMatchObject({ cle: B, jour: "2026-09-04", complete: false, octets: 1_400_000 });
+  });
+
+  it("compte le fonds entier, objets étrangers exclus", () => {
+    const { fonds } = inventaireUne(objets);
+    expect(fonds).toEqual({
+      illustrations: 2,
+      objets: 5,
+      octets: 3_200_500,
+      par_format: { png: 2_900_000, webp: 200_000, avif: 100_000, json: 500 },
+      premier_jour: "2026-09-04",
+      dernier_jour: "2026-10-12",
+    });
+  });
+
+  it("rend un fonds vide sans planter", () => {
+    expect(inventaireUne([]).fonds).toMatchObject({ illustrations: 0, octets: 0, premier_jour: null, dernier_jour: null });
+  });
+});
+
+describe("fenetreUne", () => {
+  const maintenant = new Date("2026-12-04T18:00:00Z");
+  const p = (q: string) => new URLSearchParams(q);
+
+  it("vaut les 30 derniers jours de Montréal par défaut", () => {
+    expect(fenetreUne(p(""), maintenant)).toEqual({ du: "2026-11-04", au: "2026-12-04", titres: UNE_INDEX_TITRES_DEFAUT });
+  });
+
+  it("prend du, au et titres, et plafonne titres", () => {
+    expect(fenetreUne(p("du=2026-09-01&au=2026-09-30&titres=0"), maintenant)).toEqual({ du: "2026-09-01", au: "2026-09-30", titres: 0 });
+    expect(fenetreUne(p("du=2026-09-01&titres=100000"), maintenant)).toMatchObject({ titres: UNE_INDEX_TITRES_MAX });
+  });
+
+  it("refuse une date mal formée, absurde ou inversée, et un titres négatif", () => {
+    for (const q of ["du=2026-9-1", "au=2026-13-45", "du=hier", "du=2026-12-05&au=2026-12-01", "titres=-1", "titres=2.5"]) {
+      expect(fenetreUne(p(q), maintenant), q).toHaveProperty("erreur");
+    }
+  });
+});
+
+describe("lireMetaUne", () => {
+  it("lit le JSON écrit par le build (buildMetadata)", () => {
+    expect(
+      lireMetaUne({
+        generated_at: "2026-10-12T16:00Z",
+        event_id: "x",
+        storyline_id: "story-x-1",
+        headline_fr: "Le budget est déposé",
+        main_issue: "economy_and_labour",
+        main_issue_text_fr: "Économie",
+        generated_by: "build",
+      }),
+    ).toEqual({ titre: "Le budget est déposé", enjeu: "Économie", genere_le: "2026-10-12T16:00Z", genere_par: "build", retiree: false });
+  });
+
+  it("reconnaît une illustration retirée et tolère un JSON vide ou illisible", () => {
+    expect(lireMetaUne({ illustration_retiree: true, storyline_id: "illustration-retiree" })).toMatchObject({ titre: null, retiree: true });
+    expect(lireMetaUne(null)).toEqual({ titre: null, enjeu: null, genere_le: null, genere_par: null, retiree: false });
+    expect(lireMetaUne({ headline_fr: 42, main_issue: "  " })).toMatchObject({ titre: null, enjeu: null });
   });
 });

@@ -259,3 +259,174 @@ export function parseReference(file: string): ReferenceRef | null {
   const m = REFERENCE_RE.exec(file)
   return m ? { name: m[1], contentType: 'image/jpeg' } : null
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   L'INVENTAIRE DES ILLUSTRATIONS GARDÉES — `une/index.json` (4 déc. 2026).
+
+   POURQUOI IL EXISTE. Depuis le 2026-09-04, chaque histoire qui a fait la Une
+   garde son image sous `une/<clé>.*`, et rien ne l'écrase (seul `latest.*`
+   change à chaque édition). Mais on ne pouvait la retrouver qu'en connaissant
+   déjà sa clé : aucune route ne listait `une/`. Celle-ci répond à « quelle
+   illustration avait la Une du 12 octobre ? » et à « combien pèse le fonds ? ».
+
+   PAS DE PAGE PUBLIQUE. Arbitrage du 2026-10-13 : le partage, c'est l'édition
+   courante. La route est sous clé, comme le reste de /v1/art, et ne sert
+   qu'aux outils (workflow « Inventaire des illustrations »).
+
+   LA DATE. Le listage R2 donne, pour chaque objet, sa date de DÉPÔT. On date
+   une illustration par le dépôt de son JSON : c'est lui qui s'écrit en dernier
+   et atteste qu'elle est complète (même règle que les pochettes). Le jour est
+   celui de Montréal. Le titre et l'heure de génération vivent DANS le JSON :
+   les lire coûte une lecture R2 par illustration, d'où un plafond par appel.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+export const UNE_INDEX = 'une/index.json'
+
+/** Fenêtre servie par défaut : un mois glissant, comme le bac des pochettes. */
+export const UNE_INDEX_HORIZON_JOURS = 30
+
+/** Titres lus par défaut et au plus, par appel. Une lecture R2 par titre :
+ *  au-delà, on resserre la fenêtre (`du`, `au`). Un mois de Unes tient dans
+ *  la valeur par défaut (de deux à quatre histoires par jour). */
+export const UNE_INDEX_TITRES_DEFAUT = 100
+export const UNE_INDEX_TITRES_MAX = 200
+
+const FUSEAU_MONTREAL = 'America/Toronto'
+
+/** `2026-12-04`, jour de Montréal de l'instant donné. */
+export function jourMontreal(d: Date): string {
+  const parties = new Intl.DateTimeFormat('en-CA', {
+    timeZone: FUSEAU_MONTREAL,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(d)
+  const p = (t: string) => parties.find((x) => x.type === t)?.value ?? ''
+  return `${p('year')}-${p('month')}-${p('day')}`
+}
+
+/** Ce que le listage R2 rapporte d'un objet, clé relative au préfixe `art/`. */
+export interface ObjetListe {
+  key: string
+  size: number
+  uploaded: Date
+}
+
+export interface IllustrationGardee {
+  cle: string
+  /** Jour de Montréal du dépôt du JSON (à défaut, de l'objet le plus récent). */
+  jour: string
+  /** Instant du dépôt, ISO UTC. */
+  depose_le: string
+  /** Octets par format présent (`png`, `webp`, `avif`, `json`). */
+  formats: Record<string, number>
+  octets: number
+  /** `false` si le JSON manque : dépôt interrompu, l'image n'est pas servie. */
+  complete: boolean
+}
+
+export interface FondsUne {
+  illustrations: number
+  objets: number
+  octets: number
+  par_format: Record<string, number>
+  premier_jour: string | null
+  dernier_jour: string | null
+}
+
+/** Regroupe les objets de `une/` par histoire. Tout ce qui n'est pas une
+ *  illustration valide (`parseUne`) est ignoré. Tri : la plus récente d'abord. */
+export function inventaireUne(objets: ObjetListe[]): { illustrations: IllustrationGardee[]; fonds: FondsUne } {
+  const parCle = new Map<string, { formats: Record<string, number>; json?: Date; dernier: Date }>()
+  const parFormat: Record<string, number> = {}
+  let nbObjets = 0
+  let octets = 0
+  for (const obj of objets) {
+    const ref = parseUne(obj.key)
+    if (!ref) continue
+    nbObjets += 1
+    octets += obj.size
+    parFormat[ref.ext] = (parFormat[ref.ext] ?? 0) + obj.size
+    const e = parCle.get(ref.key) ?? { formats: {}, dernier: obj.uploaded }
+    e.formats[ref.ext] = obj.size
+    if (ref.ext === 'json') e.json = obj.uploaded
+    if (obj.uploaded > e.dernier) e.dernier = obj.uploaded
+    parCle.set(ref.key, e)
+  }
+  const illustrations: IllustrationGardee[] = [...parCle.entries()].map(([cle, e]) => {
+    const date = e.json ?? e.dernier
+    return {
+      cle,
+      jour: jourMontreal(date),
+      depose_le: date.toISOString(),
+      formats: e.formats,
+      octets: Object.values(e.formats).reduce((a, b) => a + b, 0),
+      complete: e.json !== undefined,
+    }
+  })
+  illustrations.sort((a, b) => b.depose_le.localeCompare(a.depose_le) || a.cle.localeCompare(b.cle))
+  const jours = illustrations.map((i) => i.jour).sort()
+  return {
+    illustrations,
+    fonds: {
+      illustrations: illustrations.length,
+      objets: nbObjets,
+      octets,
+      par_format: parFormat,
+      premier_jour: jours[0] ?? null,
+      dernier_jour: jours[jours.length - 1] ?? null,
+    },
+  }
+}
+
+const JOUR_RE = /^\d{4}-\d{2}-\d{2}$/
+
+export interface FenetreUne {
+  du: string
+  au: string
+  titres: number
+}
+
+/** Lit `du`, `au` (jours de Montréal, bornes comprises) et `titres` dans la
+ *  requête. Sans `du` : les 30 derniers jours. Une date mal formée est une
+ *  erreur, pas une fenêtre vide qu'on prendrait pour « rien ce jour-là ». */
+export function fenetreUne(params: URLSearchParams, maintenant: Date): FenetreUne | { erreur: string } {
+  const au = params.get('au') ?? jourMontreal(maintenant)
+  const du = params.get('du') ?? jourMontreal(new Date(maintenant.getTime() - UNE_INDEX_HORIZON_JOURS * 86400000))
+  for (const [nom, v] of [['du', du], ['au', au]] as const) {
+    const d = new Date(`${v}T00:00:00Z`)
+    if (!JOUR_RE.test(v) || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v) {
+      return { erreur: `${nom} doit être une date AAAA-MM-JJ (reçu : ${v}).` }
+    }
+  }
+  if (du > au) return { erreur: `du (${du}) est postérieur à au (${au}).` }
+  const brut = params.get('titres')
+  const demande = brut === null ? UNE_INDEX_TITRES_DEFAUT : Number(brut)
+  if (!Number.isInteger(demande) || demande < 0) {
+    return { erreur: `titres doit être un entier positif ou nul (reçu : ${brut}).` }
+  }
+  return { du, au, titres: Math.min(demande, UNE_INDEX_TITRES_MAX) }
+}
+
+export interface MetaUne {
+  titre: string | null
+  enjeu: string | null
+  genere_le: string | null
+  genere_par: string | null
+  /** Neutralisée par `retirer-illustration.yml` : l'image est un pixel vide. */
+  retiree: boolean
+}
+
+/** Ce que le JSON d'une illustration dit d'elle. Tolérant : un champ absent ou
+ *  d'un autre type devient `null`, jamais une erreur. */
+export function lireMetaUne(brut: unknown): MetaUne {
+  const m = brut && typeof brut === 'object' ? (brut as Record<string, unknown>) : {}
+  const texte = (v: unknown) => (typeof v === 'string' && v.trim() ? v : null)
+  return {
+    titre: texte(m.headline_fr),
+    enjeu: texte(m.main_issue_text_fr) ?? texte(m.main_issue),
+    genere_le: texte(m.generated_at),
+    genere_par: texte(m.generated_by),
+    retiree: m.illustration_retiree === true,
+  }
+}
