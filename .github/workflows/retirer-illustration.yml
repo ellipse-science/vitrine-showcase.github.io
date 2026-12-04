@@ -1,0 +1,115 @@
+name: Retirer l'illustration de la Une
+
+# URGENCE du 3 déc. 2026, édition de 20 h : l'illustration générée pour une
+# enquête sur le racisme reprenait l'acte dénoncé (des tresses de personnes
+# noires exposées comme un trophée). Le Worker n'a pas de route DELETE et le
+# tableau de bord Cloudflare n'était pas accessible : ce workflow neutralise
+# l'illustration par l'API, avec la clé du build.
+#
+# Pour l'histoire visée (par défaut celle de latest.json) :
+#   - latest.* et une/<clé>.* sont réécrits : images 1×1 transparentes, et un
+#     JSON dont la clé ne correspond à aucune histoire ;
+#   - la garde d'appariement de UneDesUnesSection n'affiche donc rien, et
+#     ensure_art.ts trouve ce JSON en cache : il ne génère pas d'autre image
+#     pour la même histoire.
+# L'image est intégrée au build : relancer ensuite « Déploiement prod ».
+# Dépôt public : ce workflow n'écrit ni l'image ni son contenu dans les journaux.
+
+on:
+  workflow_dispatch:
+    inputs:
+      cle:
+        description: "Clé de l'histoire (story-… ou …-evt-…). Vide = celle de latest.json."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retirer-illustration
+  cancel-in-progress: false
+
+jobs:
+  retirer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API: https://api.vitrinedemocratique.com/v1/art
+      # Le WAF de la zone refuse les agents anonymes (vitrine#705).
+      UA: vitrine-retrait-illustration/1.0
+      VITRINE_API_KEY: ${{ secrets.VITRINE_API_KEY }}
+      CLE_DEMANDEE: ${{ inputs.cle }}
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Fabriquer les fichiers neutres
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/outil" neutre
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/outil" sharp
+          NODE_PATH="$RUNNER_TEMP/outil/node_modules" node -e '
+            const sharp = require("sharp");
+            const vide = () => sharp({ create: { width: 1, height: 1, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } });
+            Promise.all([
+              vide().png().toFile("neutre/image.png"),
+              vide().webp().toFile("neutre/image.webp"),
+              vide().avif().toFile("neutre/image.avif"),
+            ]).then(() => console.log("fichiers neutres prêts"));
+          '
+
+      - name: Neutraliser latest.* et une/<clé>.*
+        run: |
+          set -euo pipefail
+          auth=(-A "$UA" -H "authorization: Bearer $VITRINE_API_KEY")
+          curl -sS -f "${auth[@]}" -H "cache-control: no-cache" "$API/latest.json" -o latest.json
+          CLE="$CLE_DEMANDEE"
+          if [ -z "$CLE" ]; then
+            CLE=$(node -e 'const m = require("./latest.json"); process.stdout.write(m.storyline_id || m.event_id || "")')
+          fi
+          # Même forme que UNE_KEY_RE (scripts/art_logic.ts).
+          if ! printf '%s' "$CLE" | grep -Eq '^(story|[0-9]{8}T[0-9]{6}Z-evt)-[a-z0-9]+(-[a-z0-9]+)*$'; then
+            echo "::error::clé d'histoire absente ou invalide : « $CLE »"
+            exit 1
+          fi
+          echo "Histoire visée : $CLE"
+
+          node -e '
+            require("fs").writeFileSync("neutre/meta.json", JSON.stringify({
+              storyline_id: "illustration-retiree",
+              event_id: "illustration-retiree",
+              illustration_retiree: true,
+              cle_retiree: process.argv[1],
+              retiree_le: new Date().toISOString(),
+            }, null, 2));
+          ' "$CLE"
+
+          put() {
+            curl -sS -f -X PUT "${auth[@]}" -H "content-type: $3" --data-binary "@$2" "$API/$1" -o /dev/null
+            echo "réécrit : $1"
+          }
+          # Le JSON d'abord : dès qu'il est en place, la garde n'affiche plus rien.
+          for prefixe in "une/$CLE" latest; do
+            put "$prefixe.json" neutre/meta.json "application/json; charset=utf-8"
+            put "$prefixe.png" neutre/image.png image/png
+            put "$prefixe.webp" neutre/image.webp image/webp
+            put "$prefixe.avif" neutre/image.avif image/avif
+          done
+
+          # Relecture : les JSON portent la clé neutre, les images sont minuscules.
+          for prefixe in "une/$CLE" latest; do
+            curl -sS -f "${auth[@]}" -H "cache-control: no-cache" "$API/$prefixe.json" | grep -q '"illustration-retiree"' \
+              || { echo "::error::$prefixe.json n'est pas neutralisé"; exit 1; }
+            for ext in png webp avif; do
+              taille=$(curl -sS -f "${auth[@]}" -H "cache-control: no-cache" "$API/$prefixe.$ext" | wc -c)
+              [ "$taille" -lt 2000 ] || { echo "::error::$prefixe.$ext fait encore $taille octets"; exit 1; }
+            done
+            echo "vérifié : $prefixe.*"
+          done
+
+          {
+            echo "### Illustration retirée"
+            echo "Histoire : \`$CLE\`. Relancer « Déploiement prod » pour la retirer du site."
+          } >> "$GITHUB_STEP_SUMMARY"
