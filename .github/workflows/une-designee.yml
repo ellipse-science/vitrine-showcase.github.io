@@ -1,10 +1,11 @@
-name: Lire la Une désignée
+name: Lire la Une illustrée
 
-# Dit quelle histoire le Worker a désignée pour la prochaine édition (publiée
-# vers :53:50 de l'heure qui précède), AVANT que le build ou le raffineur
-# vitrine-art ne l'illustre. Sert à retirer d'avance l'illustration d'un sujet
-# sensible avec « Retirer l'illustration de la Une » (incident du 3 déc. 2026).
-# Lecture seule. Le titre affiché est la manchette de la Une, déjà publique.
+# Dit quelle histoire porte la dernière illustration déposée en R2
+# (latest.json), dès que le build l'a écrite et AVANT la mise en ligne. Sert à
+# retirer à temps l'illustration d'un sujet sensible avec « Retirer
+# l'illustration de la Une » (incident du 3 déc. 2026).
+# Lecture seule. Seuls la clé, la manchette (déjà publique) et l'enjeu sont
+# affichés : jamais la consigne ni les extraits d'articles (dépôt public).
 
 on:
   workflow_dispatch:
@@ -19,20 +20,17 @@ jobs:
     env:
       API: https://api.vitrinedemocratique.com/v1/art
       # Le WAF de la zone refuse les agents anonymes (vitrine#705).
-      UA: vitrine-une-designee/1.0
+      UA: vitrine-une-illustree/1.0
       VITRINE_API_KEY: ${{ secrets.VITRINE_API_KEY }}
     steps:
-      - name: Lire selection.json et latest.json
+      - name: Lire latest.json
         run: |
           set -euo pipefail
-          auth=(-A "$UA" -H "authorization: Bearer $VITRINE_API_KEY" -H "cache-control: no-cache")
-          curl -sS -f "${auth[@]}" "$API/selection.json" -o selection.json
-          curl -sS -f "${auth[@]}" "$API/latest.json" -o latest.json || echo '{}' > latest.json
+          curl -sS -f -A "$UA" -H "authorization: Bearer $VITRINE_API_KEY" -H "cache-control: no-cache" "$API/latest.json" -o latest.json
           node -e '
-            const s = require("./selection.json"), l = require("./latest.json");
-            const sel = s.selection ?? s;
-            const cle = (m) => (m && (m.storyline_id || m.event_id)) || "";
-            const autour = Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "object" || v === null));
-            console.log("Une désignée : " + JSON.stringify({ cle: cle(sel), titre: sel.title, enjeu: sel.main_issue, ...autour }));
-            console.log("Dernière illustration : " + JSON.stringify({ cle: cle(l), retiree: l.illustration_retiree === true }));
+            const l = require("./latest.json");
+            const champs = ["storyline_id", "event_id", "title", "headline", "main_issue", "main_issue_text_fr", "generated_at", "illustration_retiree", "cle_retiree", "retiree_le"];
+            const vu = Object.fromEntries(champs.filter((c) => ["string", "boolean", "number"].includes(typeof l[c])).map((c) => [c, l[c]]));
+            console.log("Une illustrée : " + JSON.stringify(vu));
+            console.log("Champs présents : " + Object.keys(l).join(", "));
           '
