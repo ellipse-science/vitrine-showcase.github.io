@@ -32,6 +32,7 @@ import path from "node:path";
 
 import { parseEvents, selectHeroFromRawEvents, type HeroSelection, type RawEvent } from "@/lib/data/headlineEvents";
 import { readDatasetText } from "@/lib/data/source";
+import { ISSUE_LABELS_SHORT } from "@/lib/enjeux";
 
 import {
   ART_LOCAL_FILES,
@@ -42,6 +43,7 @@ import {
   extractImageB64,
   generationAllowed,
   selectReferenceNames,
+  sujetSensible,
   uneKey,
   writeThenUpload,
   type ArtFile,
@@ -244,8 +246,10 @@ async function main(): Promise<void> {
   const mainIssue = hero.main_issue ?? rep?.main_issue ?? "governments_and_governance";
   const mainIssueTextFr = rep?.main_issue_text_fr ?? mainIssue;
   const { digest, outlets } = buildContextDigest(rep?.articles ?? null);
-  const prompt = buildPrompt(hero.title ?? "", mainIssueTextFr, digest);
+  const sensible = sujetSensible(hero.title ?? "", mainIssue, digest);
+  const prompt = buildPrompt(hero.title ?? "", mainIssueTextFr, digest, mainIssue);
   log(`génération (${gate.reason}) — enjeu : ${mainIssueTextFr} ; rédactions du digest : ${outlets.join(", ") || "(aucune)"}`);
+  if (sensible) log(`sujet sensible (${sensible}) : image générique, la manchette et les extraits ne sont pas transmis au modèle`);
 
   const started = Date.now();
   const references = await fetchReferences(mainIssue);
@@ -263,6 +267,40 @@ async function main(): Promise<void> {
   await writeThenUpload(() => writeLocal(files), () => upload(key, files), warn);
 }
 
-main().catch((err: unknown) => {
-  warn(`échec (${err instanceof Error ? err.message : String(err)}) : on garde latest.* de fetch_art`);
-});
+/** ESSAI D'UNE CONSIGNE, hors site (3 déc. 2026). `VITRINE_ART_ESSAI=1` avec
+ *  une manchette et un enjeu : même prompt, mêmes références et même appel
+ *  que le build, mais ni cache, ni dépôt en R2, ni fichier servi. L'image et
+ *  son prompt vont dans `VITRINE_ART_ESSAI_DIR` (défaut `essai-art/`), pour
+ *  qu'une personne les regarde avant qu'une consigne parte en production.
+ *  Contrairement au build, un essai qui échoue ÉCHOUE : c'est son rôle. */
+async function essai(): Promise<void> {
+  const titre = (process.env.VITRINE_ART_ESSAI_TITRE ?? "").trim();
+  const mainIssue = (process.env.VITRINE_ART_ESSAI_ENJEU ?? "").trim();
+  if (!titre || !ISSUE_LABELS_SHORT[mainIssue]) {
+    throw new Error("essai : VITRINE_ART_ESSAI_TITRE et VITRINE_ART_ESSAI_ENJEU (clé d'enjeu connue) sont requis");
+  }
+  if (!API_KEY || !process.env.OPENAI_API_KEY) throw new Error("essai : VITRINE_API_KEY et OPENAI_API_KEY sont requis");
+  const digest = process.env.VITRINE_ART_ESSAI_EXTRAITS ?? "";
+  const mainIssueTextFr = ISSUE_LABELS_SHORT[mainIssue];
+  const sensible = sujetSensible(titre, mainIssue, digest);
+  const prompt = buildPrompt(titre, mainIssueTextFr, digest, mainIssue);
+  log(`essai — enjeu : ${mainIssueTextFr} ; variante : ${sensible ? `sensible (${sensible})` : "ordinaire"}`);
+
+  const png = await generateImage(prompt, await fetchReferences(mainIssue));
+  const dir = path.resolve(process.cwd(), process.env.VITRINE_ART_ESSAI_DIR ?? "essai-art");
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, "essai.png"), png);
+  await writeFile(path.join(dir, "prompt.txt"), prompt);
+  log(`essai écrit dans ${dir} (${Math.round(png.length / 1024)} Ko) — rien n'est déposé ni servi`);
+}
+
+if (process.env.VITRINE_ART_ESSAI === "1") {
+  essai().catch((err: unknown) => {
+    console.error(`[ensure_art] essai en échec : ${err instanceof Error ? err.message : String(err)}`);
+    process.exitCode = 1;
+  });
+} else {
+  main().catch((err: unknown) => {
+    warn(`échec (${err instanceof Error ? err.message : String(err)}) : on garde latest.* de fetch_art`);
+  });
+}
