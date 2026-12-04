@@ -7,11 +7,13 @@ name: Retirer l'illustration de la Une
 # l'illustration par l'API, avec la clé du build.
 #
 # Pour l'histoire visée (par défaut celle de latest.json) :
-#   - latest.* et une/<clé>.* sont réécrits : images 1×1 transparentes, et un
-#     JSON dont la clé ne correspond à aucune histoire ;
-#   - la garde d'appariement de UneDesUnesSection n'affiche donc rien, et
-#     ensure_art.ts trouve ce JSON en cache : il ne génère pas d'autre image
-#     pour la même histoire.
+#   - latest.* et une/<clé>.* sont réécrits en images 1×1 transparentes ;
+#   - une/<clé>.json reçoit une clé qui ne correspond à aucune histoire : le
+#     build le trouve en cache (ensure_art.ts ne régénère donc rien) et la
+#     garde d'appariement de UneDesUnesSection n'affiche rien ;
+#   - latest.json GARDE la vraie clé de l'histoire : le raffineur vitrine-art
+#     (AWS, à :12 de chaque édition) compare cette clé à la Une du site. Avec
+#     une clé neutre il croirait la Une non illustrée et la redessinerait.
 # L'image est intégrée au build : relancer ensuite « Déploiement prod ».
 # Dépôt public : ce workflow n'écrit ni l'image ni son contenu dans les journaux.
 
@@ -67,7 +69,7 @@ jobs:
           curl -sS -f "${auth[@]}" -H "cache-control: no-cache" "$API/latest.json" -o latest.json
           CLE="$CLE_DEMANDEE"
           if [ -z "$CLE" ]; then
-            CLE=$(node -e 'const m = require("./latest.json"); process.stdout.write(m.storyline_id || m.event_id || "")')
+            CLE=$(node -e 'const m = require("./latest.json"); process.stdout.write(m.cle_retiree || m.storyline_id || m.event_id || "")')
           fi
           # Même forme que UNE_KEY_RE (scripts/art_logic.ts).
           if ! printf '%s' "$CLE" | grep -Eq '^(story|[0-9]{8}T[0-9]{6}Z-evt)-[a-z0-9]+(-[a-z0-9]+)*$'; then
@@ -77,13 +79,10 @@ jobs:
           echo "Histoire visée : $CLE"
 
           node -e '
-            require("fs").writeFileSync("neutre/meta.json", JSON.stringify({
-              storyline_id: "illustration-retiree",
-              event_id: "illustration-retiree",
-              illustration_retiree: true,
-              cle_retiree: process.argv[1],
-              retiree_le: new Date().toISOString(),
-            }, null, 2));
+            const base = { illustration_retiree: true, cle_retiree: process.argv[1], retiree_le: new Date().toISOString() };
+            const ecrire = (nom, cle) => require("fs").writeFileSync(nom, JSON.stringify({ storyline_id: cle, event_id: cle, ...base }, null, 2));
+            ecrire("neutre/une.json", "illustration-retiree");
+            ecrire("neutre/latest.json", process.argv[1]);
           ' "$CLE"
 
           put() {
@@ -92,7 +91,8 @@ jobs:
           }
           # Le JSON d'abord : dès qu'il est en place, la garde n'affiche plus rien.
           for prefixe in "une/$CLE" latest; do
-            put "$prefixe.json" neutre/meta.json "application/json; charset=utf-8"
+            if [ "$prefixe" = latest ]; then meta=neutre/latest.json; else meta=neutre/une.json; fi
+            put "$prefixe.json" "$meta" "application/json; charset=utf-8"
             put "$prefixe.png" neutre/image.png image/png
             put "$prefixe.webp" neutre/image.webp image/webp
             put "$prefixe.avif" neutre/image.avif image/avif
@@ -100,7 +100,7 @@ jobs:
 
           # Relecture : les JSON portent la clé neutre, les images sont minuscules.
           for prefixe in "une/$CLE" latest; do
-            curl -sS -f "${auth[@]}" -H "cache-control: no-cache" "$API/$prefixe.json" | grep -q '"illustration-retiree"' \
+            curl -sS -f "${auth[@]}" -H "cache-control: no-cache" "$API/$prefixe.json" | grep -q '"illustration_retiree": true' \
               || { echo "::error::$prefixe.json n'est pas neutralisé"; exit 1; }
             for ext in png webp avif; do
               taille=$(curl -sS -f "${auth[@]}" -H "cache-control: no-cache" "$API/$prefixe.$ext" | wc -c)
