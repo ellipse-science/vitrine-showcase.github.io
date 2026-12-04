@@ -1,0 +1,51 @@
+name: Essai d'illustration (hors site)
+
+# Génère UNE illustration avec la consigne de la branche, pour une manchette
+# et un enjeu donnés, sans rien déposer en R2 ni rien servir : l'image et son
+# prompt sortent en artefact (gardé 1 jour). Sert à regarder ce que donne une
+# consigne AVANT qu'elle parte en production (incident du 3 déc. 2026).
+# Dépôt public : ni la manchette ni le prompt ne sont écrits dans les journaux.
+
+on:
+  workflow_dispatch:
+    inputs:
+      titre:
+        description: "Manchette à illustrer"
+        required: true
+      enjeu:
+        description: "Clé de l'enjeu (ex. law_and_crime, economy_and_labour)"
+        required: true
+      extraits:
+        description: "Extraits d'articles (facultatif)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Générer (aucun dépôt, aucun fichier servi)
+        env:
+          VITRINE_ART_ESSAI: "1"
+          VITRINE_ART_ESSAI_TITRE: ${{ inputs.titre }}
+          VITRINE_ART_ESSAI_ENJEU: ${{ inputs.enjeu }}
+          VITRINE_ART_ESSAI_EXTRAITS: ${{ inputs.extraits }}
+          VITRINE_API_KEY: ${{ secrets.VITRINE_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: npx tsx scripts/ensure_art.ts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: essai-illustration
+          path: essai-art/
+          retention-days: 1
+          if-no-files-found: error

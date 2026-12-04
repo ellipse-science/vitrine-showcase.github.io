@@ -9,6 +9,7 @@ import {
   extractImageB64,
   generationAllowed,
   selectReferenceNames,
+  sujetSensible,
   uneKey,
   writeThenUpload,
 } from "@/scripts/art_logic";
@@ -104,11 +105,51 @@ describe("buildPrompt", () => {
     expect(p).toContain("- extrait");
     expect(p).toContain("zero human beings");
     expect(p).toContain("zero written characters");
-    expect(p.split("\n\n")).toHaveLength(5);
+    expect(p).toContain("Never depict harm itself");
+    expect(p.split("\n\n")).toHaveLength(6);
   });
 
   it("omet le paragraphe des extraits quand le digest est vide", () => {
-    expect(buildPrompt("Titre", "Enjeu").split("\n\n")).toHaveLength(4);
+    expect(buildPrompt("Titre", "Enjeu").split("\n\n")).toHaveLength(5);
+  });
+});
+
+describe("sujets sensibles (incident du 3 déc. 2026)", () => {
+  const TITRE = "Des tresses de personnes noires affichées comme trophées au PDQ 39";
+  const ENJEU = "rights_liberties_minorities_discrimination";
+
+  it("reconnaît la manchette du 3 décembre, par son enjeu comme par ses mots", () => {
+    expect(sujetSensible(TITRE, ENJEU)).toContain("enjeu");
+    expect(sujetSensible(TITRE, "governments_and_governance")).toContain("manchette");
+    expect(sujetSensible(TITRE)).not.toBeNull();
+  });
+
+  it("ne transmet au modèle ni la manchette ni les extraits d'une histoire sensible", () => {
+    const p = buildPrompt(TITRE, "Droits, libertés, minorités et discrimination", "- des dreads dans leurs casiers", ENJEU);
+    for (const mot of ["tresses", "trophées", "PDQ", "dreads", "casiers"]) expect(p).not.toContain(mot);
+    expect(p).toContain("«Droits, libertés, minorités et discrimination»");
+    expect(p).toContain("deliberately withheld");
+    expect(p).toContain("Do not use flags, fleurs-de-lis");
+    expect(p).not.toContain("national or regional symbols and their colours");
+    expect(p).toContain("zero human beings");
+    expect(p).toContain("zero written characters");
+    expect(p.split("\n\n")).toHaveLength(5);
+  });
+
+  it("lit les extraits quand la manchette est neutre, pour les mots stricts seulement", () => {
+    expect(sujetSensible("Québec réagit aux révélations", "governments_and_governance", "- des cheveux de personnes noires")).toContain("extraits");
+    expect(sujetSensible("Budget : Québec dévoile son plan", "economy_and_labour", "- le ministre évoque la mort du projet")).toBeNull();
+  });
+
+  it("ignore les accents et les majuscules, sans confondre « trans » et « transport »", () => {
+    expect(sujetSensible("Une femme TUÉE à Laval", "governments_and_governance")).not.toBeNull();
+    expect(sujetSensible("Décès suspect dans un CHSLD", "health_and_social_services")).not.toBeNull();
+    expect(sujetSensible("Transport collectif : Québec investit", "economy_and_labour")).toBeNull();
+  });
+
+  it("laisse sa manchette à une histoire ordinaire", () => {
+    expect(sujetSensible("Ottawa financera 300 wagons", "economy_and_labour", "- extrait")).toBeNull();
+    expect(buildPrompt("Ottawa financera 300 wagons", "Économie et travail", "- extrait", "economy_and_labour")).toContain("«Ottawa financera 300 wagons»");
   });
 });
 
