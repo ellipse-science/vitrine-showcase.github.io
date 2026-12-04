@@ -1,0 +1,38 @@
+name: Lire la Une désignée
+
+# Dit quelle histoire le Worker a désignée pour la prochaine édition (publiée
+# vers :53:50 de l'heure qui précède), AVANT que le build ou le raffineur
+# vitrine-art ne l'illustre. Sert à retirer d'avance l'illustration d'un sujet
+# sensible avec « Retirer l'illustration de la Une » (incident du 3 déc. 2026).
+# Lecture seule. Le titre affiché est la manchette de la Une, déjà publique.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API: https://api.vitrinedemocratique.com/v1/art
+      # Le WAF de la zone refuse les agents anonymes (vitrine#705).
+      UA: vitrine-une-designee/1.0
+      VITRINE_API_KEY: ${{ secrets.VITRINE_API_KEY }}
+    steps:
+      - name: Lire selection.json et latest.json
+        run: |
+          set -euo pipefail
+          auth=(-A "$UA" -H "authorization: Bearer $VITRINE_API_KEY" -H "cache-control: no-cache")
+          curl -sS -f "${auth[@]}" "$API/selection.json" -o selection.json
+          curl -sS -f "${auth[@]}" "$API/latest.json" -o latest.json || echo '{}' > latest.json
+          node -e '
+            const s = require("./selection.json"), l = require("./latest.json");
+            const sel = s.selection ?? s;
+            const cle = (m) => (m && (m.storyline_id || m.event_id)) || "";
+            const autour = Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "object" || v === null));
+            console.log("Une désignée : " + JSON.stringify({ cle: cle(sel), titre: sel.title, enjeu: sel.main_issue, ...autour }));
+            console.log("Dernière illustration : " + JSON.stringify({ cle: cle(l), retiree: l.illustration_retiree === true }));
+          '
