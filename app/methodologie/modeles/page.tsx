@@ -38,10 +38,11 @@ export default function ModelesPage() {
             <section>
               <h2 className="apropos-section-title">Nos valeurs</h2>
               <p className="apropos-text">
-                <strong>Des modèles à nous.</strong> Les 30 classifieurs qui lisent les
-                phrases (21 thèmes de politiques publiques, 9 partis) et le modèle de
-                sentiment sont des modèles locaux, légers, qui tournent sur notre propre
-                infrastructure. Aucune phrase de la Vitrine n'est envoyée à un service
+                <strong>Des modèles à nous.</strong> Les 21 classifieurs qui lisent les
+                thèmes de politiques publiques des phrases et le modèle de sentiment
+                sont des modèles locaux, légers, qui tournent sur notre propre
+                infrastructure. Les partis, eux, sont repérés par une liste de noms
+                depuis décembre 2026. Aucune phrase de la Vitrine n'est envoyée à un service
                 commercial pour être classée.
               </p>
               <p className="apropos-text">
@@ -104,7 +105,7 @@ export default function ModelesPage() {
               <h2 className="apropos-section-title">Ce qu'ils ne savent pas encore faire</h2>
               <ul className="apropos-list">
                 <li className="apropos-list-item">Deux têtes thématiques restent peu sûres, <code>domestic_commerce</code> et <code>public_lands</code>&nbsp;: leurs chiffres sont des ordres de grandeur.</li>
-                <li className="apropos-list-item">Les cinq partis provinciaux (CAQ, PLQ, PQ, QS, PVQ) comptent trop peu de cas de référence pour être validés, et le Parti conservateur du Québec n'a pas de modèle&nbsp;: sa colonne à zéro dit notre incapacité à le mesurer, pas son absence des médias.</li>
+                <li className="apropos-list-item">Les modèles de partis ne reconnaissaient pas assez bien les partis provinciaux&nbsp;: ils sont retirés depuis décembre 2026, et les partis sont repérés par une liste de noms commune à la Vitrine (voir la méthodologie, §&nbsp;06).</li>
                 <li className="apropos-list-item">L'extraction des objets saillants (les personnes, lieux et enjeux qui font une Une) est encore en cours de validation contre des annotations humaines; la méthodologie dit quel extracteur est en service à chaque période.</li>
                 <li className="apropos-list-item">Une part de l'écart à la perfection ne tient pas aux modèles mais à l'ambiguïté des catégories elles-mêmes&nbsp;: l'accord entre humains sur les thèmes est de 0,726.</li>
               </ul>
