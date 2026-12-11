@@ -62,6 +62,7 @@ const GROUPES: { titre: string; membres: Membre[] }[] = [
     membres: [
       { nom: "Benjamin Carignan", titre: "Analyste de données", detail: "Maîtrise", universite: LAVAL, photo: "benjamin-carignan" },
       { nom: "Dominic Gaudette", titre: "Analyste de données", detail: "Baccalauréat", universite: LAVAL, photo: "dominic-gaudette" },
+      { nom: "Thomas Lefebvre", titre: "Analyste de données", detail: "Maîtrise", universite: "Université de Montréal", photo: "thomas-lefebvre" },
       { nom: "Jules Piral", titre: "Analyste de données", detail: "Baccalauréat", universite: LAVAL, photo: "jules-piral" },
     ],
   },
