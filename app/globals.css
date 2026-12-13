@@ -3694,6 +3694,17 @@
     flex: 0 0 340px;
     width: 340px;
   }
+  /* Renvoi vers la fiche Agora+ (poltext.org), sous la carte et son parcours. */
+  .carte-agora {
+    display: block;
+    margin-top: 6px;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    text-align: right;
+    text-decoration: none;
+  }
+  .carte-agora:hover { color: var(--ink); text-decoration: underline; }
+  .carte-agora:focus-visible { outline: 2px solid var(--cordovan); outline-offset: 2px; }
   /* Avis compact sous une carte : le parcours reste visible sans imposer la
      hauteur de toute la frise. Le <details> natif conserve le clic, le clavier
      et l'état ouvert sans ajouter de gestion React. */

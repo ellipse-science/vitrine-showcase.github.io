@@ -49,3 +49,11 @@ export const PROFIL_44E: ProfilLegislature = {
   partiActuelParSiege: {},
   donnees: "scripts/social/donnees/44e",
 };
+
+/** Le profil d'une législature par son numéro. Une législature sans profil
+ *  fait échouer le build plutôt que de recevoir les cartes d'une autre. */
+export function profilLegislature(numero: number): ProfilLegislature {
+  const profil = [PROFIL_43E, PROFIL_44E].find((p) => p.numero === numero);
+  if (!profil) throw new Error(`Aucun profil de cartes pour la ${numero}e législature (lib/cartes/legislatures.ts)`);
+  return profil;
+}
