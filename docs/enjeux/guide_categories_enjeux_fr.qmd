@@ -45,7 +45,7 @@ Le Polimètre classe les promesses électorales selon les 12 catégories de ce g
 - il numérote les catégories par ordre alphabétique, de 01 (Affaires internationales et défense) à 12 (Terres publiques et agriculture). Ce numéro forme le milieu du numéro de chaque promesse;
 - il classe chaque promesse dans une seule catégorie, celle de son objet principal, alors que ce guide code une phrase avec autant de thèmes que nécessaire.
 
-Il peut aussi inscrire une sous-catégorie de ce guide comme sous-enjeu. Sa méthodologie est publiée dans son [*Guide et procédures*](https://polimetre.org/guide/GuidePolimetre2026.pdf) (Polimètre, 2026). Deux guides internes la complètent : le guide raccourci, destiné aux codeurs, et le guide de l’opérateur, qui décrit le fichier maître.
+Il peut aussi inscrire une sous-catégorie de ce guide comme sous-enjeu. Sa méthodologie est publiée dans son [*Guide et procédures*](https://polimetre.org/guide/GuidePolimetre2026.pdf) (Polimètre, 2026), aussi offert [en anglais](https://polimeter.org/guide/PolimeterGuide2026.pdf). Deux guides internes la complètent : le guide raccourci, destiné aux codeurs, et le guide de l’opérateur, qui décrit le fichier maître.
 
 # Définition de politique publique
 

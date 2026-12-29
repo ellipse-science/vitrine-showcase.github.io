@@ -45,13 +45,13 @@ The Polimeter classifies election promises with this guide’s 12 categories, wi
 - it numbers the categories in French alphabetical order, from 01 (International Affairs and Defence) to 12 (Public Lands and Agriculture). This number forms the middle of each promise’s number;
 - it classifies each promise in a single category, the one of its main object, whereas this guide codes a sentence with as many themes as needed.
 
-It may also record one of this guide’s sub-categories as a sub-issue. Its methodology is published in French in its [*Guide et procédures*](https://polimetre.org/guide/GuidePolimetre2026.pdf) (Polimeter, 2026). Two internal guides, also in French, complement it: the short guide (*guide raccourci*) for coders, and the operator’s guide (*guide de l’opérateur*), which describes the master file.
+It may also record one of this guide’s sub-categories as a sub-issue. Its methodology is published in its [*Guides and procedures*](https://polimeter.org/guide/PolimeterGuide2026.pdf) (Polimeter, 2026). Two internal guides, available in French only, complement it: the short guide (*guide raccourci*) for coders, and the operator’s guide (*guide de l’opérateur*), which describes the master file.
 
 # Definition of public policy
 
 CAPP adopts the same definition of public policy as the Polimeter:
 
-> “A public policy is first and foremost a governmental decision about whether to act or not (Dye, 1972), and therefore about whether to maintain or change the status quo when it comes to an issue that potentially requires public action.” (Polimeter, 2026)
+> “A public policy is first and foremost a governmental decision about whether to act or not (Dye, 1972), and therefore about whether to maintain or change the status quo when it comes to an issue that requires public action.” (Polimeter, 2026)
 
 # Structure of the categories
 
@@ -618,4 +618,4 @@ Comparative Agendas Project. (2022). *Master Topics Codebook Version 1.1*. <http
 
 Dye, Thomas R. (1972). *Understanding Public Policy*. Prentice-Hall.
 
-Polimeter. (2026). *Guide et procédures* (version 6, April 17, 2026). Centre d’analyse des politiques publiques, Université Laval. <https://polimetre.org/guide/GuidePolimetre2026.pdf>
+Polimeter. (2026). *Guides and procedures* (version 6, April 17, 2026). Center for Public Policy Analysis (CAPP), Université Laval. <https://polimeter.org/guide/PolimeterGuide2026.pdf>
