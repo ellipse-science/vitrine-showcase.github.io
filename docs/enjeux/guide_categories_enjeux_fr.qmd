@@ -38,11 +38,20 @@ Le guide réunit trois choses :
 - les règles de codage, avec des exemples annotés;
 - les écarts connus entre ce guide et les modèles de la Vitrine, et ce qui a été produit à partir de versions antérieures.
 
+# Usage au Polimètre
+
+Le Polimètre classe les promesses électorales selon les 12 catégories de ce guide, avec deux différences :
+
+- il numérote les catégories par ordre alphabétique, de 01 (Affaires internationales et défense) à 12 (Terres publiques et agriculture). Ce numéro forme le milieu du numéro de chaque promesse;
+- il classe chaque promesse dans une seule catégorie, celle de son objet principal, alors que ce guide code une phrase avec autant de thèmes que nécessaire.
+
+Il peut aussi inscrire une sous-catégorie de ce guide comme sous-enjeu. Sa méthodologie est publiée dans son [*Guide et procédures*](https://polimetre.org/guide/GuidePolimetre2026.pdf) (Polimètre, 2026), aussi offert [en anglais](https://polimeter.org/guide/PolimeterGuide2026.pdf). Deux guides internes la complètent : le guide raccourci, destiné aux codeurs, et le guide de l’opérateur, qui décrit le fichier maître.
+
 # Définition de politique publique
 
 Le CAPP adopte la même définition de politique publique que le Polimètre :
 
-> « Une politique publique est d’abord et avant tout une décision gouvernementale d’agir ou de ne pas agir (Dye, 1972), donc de maintenir ou de changer le statu quo par rapport à un enjeu nécessitant potentiellement l’action publique. » (Polimètre, 2021)
+> « Une politique publique est d’abord et avant tout une décision gouvernementale d’agir ou de ne pas agir (Dye, 1972), donc de maintenir ou de changer le statu quo par rapport à un enjeu nécessitant potentiellement l’action publique. » (Polimètre, 2026)
 
 # Structure des catégories
 
@@ -609,3 +618,5 @@ Conséquences à garder en tête :
 Comparative Agendas Project. (2022). *Master Topics Codebook Version 1.1*. <https://www.comparativeagendas.net/pages/master-codebook>
 
 Dye, Thomas R. (1972). *Understanding Public Policy*. Prentice-Hall.
+
+Polimètre. (2026). *Guide et procédures* (version 6, 17 avril 2026). Centre d’analyse des politiques publiques, Université Laval. <https://polimetre.org/guide/GuidePolimetre2026.pdf>
